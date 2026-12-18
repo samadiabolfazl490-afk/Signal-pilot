@@ -216,7 +216,7 @@ fa: {
  thinking: "در حال فکر کردن…", micNo: "میکروفون این مرورگر کار نمی‌کند. از میکروفون صفحه‌کلید گوشی استفاده کن.",
  micDenied: "اجازه میکروفون داده نشد. در تنظیمات تلگرام اجازه بده یا از میکروفون صفحه‌کلید استفاده کن.",
  micHear: "چیزی نشنیدم. دوباره بگو.", micNet: "برای تشخیص صدا اینترنت لازم است.", speakNo: "صدای خوانش برای این زبان روی گوشی نصب نیست.",
- aiErr: "خطا در ارتباط با Claude", clearChat: "پاک کردن گفتگو",
+ aiErr: "خطا در ارتباط با هوش مصنوعی", clearChat: "پاک کردن گفتگو",
  jAdd: "ثبت معامله", jList: "معاملات", jNone: "هنوز معامله‌ای ثبت نشده.", result: "نتیجه (R)", mood: "حال ذهنی", note: "یادداشت",
  moods: ["آرام", "عادی", "عجول", "خسته", "عصبانی"], setR: "ثبت نتیجه", del: "حذف", copyCsv: "کپی CSV",
  st: { n: "معاملات", wr: "درصد برد", tot: "مجموع R", avg: "میانگین R", streak: "روند فعلی", dd: "بیشترین افت R" },
@@ -254,7 +254,7 @@ en: {
  thinking: "Thinking…", micNo: "Speech input isn't available in this browser. Use your keyboard's mic.",
  micDenied: "Microphone permission denied. Allow it in Telegram settings or use your keyboard's mic.",
  micHear: "Didn't hear anything. Try again.", micNet: "Speech recognition needs internet.", speakNo: "No voice for this language is installed on the phone.",
- aiErr: "Claude request failed", clearChat: "Clear chat",
+ aiErr: "AI request failed", clearChat: "Clear chat",
  jAdd: "Log trade", jList: "Trades", jNone: "No trades logged yet.", result: "Result (R)", mood: "Mindset", note: "Note",
  moods: ["Calm", "Normal", "Rushed", "Tired", "Angry"], setR: "Set result", del: "Delete", copyCsv: "Copy CSV",
  st: { n: "Trades", wr: "Win rate", tot: "Total R", avg: "Avg R", streak: "Streak", dd: "Max drawdown R" },
@@ -292,7 +292,7 @@ ar: {
  thinking: "جارٍ التفكير…", micNo: "الإدخال الصوتي غير متاح في هذا المتصفح. استخدم ميكروفون لوحة المفاتيح.",
  micDenied: "تم رفض إذن الميكروفون. اسمح به في إعدادات تيليجرام أو استخدم ميكروفون لوحة المفاتيح.",
  micHear: "لم أسمع شيئاً. حاول مرة أخرى.", micNet: "التعرف على الصوت يحتاج إنترنت.", speakNo: "لا يوجد صوت لهذه اللغة على الهاتف.",
- aiErr: "فشل الاتصال بـ Claude", clearChat: "مسح المحادثة",
+ aiErr: "فشل الاتصال بالذكاء الاصطناعي", clearChat: "مسح المحادثة",
  jAdd: "تسجيل صفقة", jList: "الصفقات", jNone: "لم تُسجَّل صفقات بعد.", result: "النتيجة (R)", mood: "الحالة الذهنية", note: "ملاحظة",
  moods: ["هادئ", "عادي", "متسرع", "متعب", "غاضب"], setR: "تسجيل النتيجة", del: "حذف", copyCsv: "نسخ CSV",
  st: { n: "الصفقات", wr: "نسبة الربح", tot: "مجموع R", avg: "متوسط R", streak: "السلسلة", dd: "أكبر تراجع R" },
@@ -797,13 +797,15 @@ async function geminiCall(system, msgs, maxTok, signal) {
   for (var i = 0; i < ms.length; i++) {
     var r;
     try {
-      r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + ms[i] + ":generateContent", { method: "POST", signal: signal,
+      var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 40000); if (signal) signal.addEventListener("abort", function () { ac.abort(); });
+      r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + ms[i] + ":generateContent", { method: "POST", signal: ac.signal,
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: contents, generationConfig: { maxOutputTokens: maxTok || 4096 } }) });
-    } catch (e) { if (e && e.name === "AbortError") throw { code: "cancelled", message: "cancelled" }; throw { code: "upstream_error", message: "network" }; }
+    } catch (e) { clearTimeout(tm); if (e && e.name === "AbortError") throw { code: "cancelled", message: signal && signal.aborted ? "cancelled" : "timeout" }; throw { code: "upstream_error", message: "network" }; }
+    clearTimeout(tm);
     var j = {}; try { j = await r.json(); } catch (e) {}
     if (r.status === 404) { last = (j.error && j.error.message) || "model not found"; continue; }
-    if (r.status === 429) throw { code: "rate_limited", message: "limit" };
+    if (r.status === 429 || r.status === 500 || r.status === 503) { last = "http " + r.status + " " + ((j.error && j.error.message) || ""); if (i < ms.length - 1) continue; throw { code: r.status === 429 ? "rate_limited" : "upstream_error", message: last }; }
     if (!r.ok) { var em = (j.error && j.error.message) || ""; if (r.status === 401 || r.status === 403 || /API key/i.test(em)) throw { code: "not_granted", message: em, message2: em }; throw { code: "upstream_error", message: "http " + r.status + " " + em }; }
     ls("sp_gmodel_ok", ms[i]);
     var c = j.candidates && j.candidates[0], t = c && c.content && c.content.parts ? c.content.parts.map(function (p) { return p.text || ""; }).join("") : "";
@@ -930,7 +932,7 @@ async function geminiTTS(text) {
     var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + TTS_MODELS[i] + ":generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({ contents: [{ parts: [{ text: text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } } } }) });
     var j = {}; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) { last = (j.error && j.error.message) || r.status; if (r.status === 404) continue; throw new Error(last); }
+    if (!r.ok) { last = (j.error && j.error.message) || r.status; if (r.status === 404 || r.status === 503 || r.status === 429) continue; throw new Error(last); }
     var p = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0], d = p && p.inlineData && p.inlineData.data;
     if (!d) throw new Error("no audio"); return d;
   }
