@@ -166,7 +166,7 @@ function jset(k, v) { ls(k, JSON.stringify(v)); }
 var toastT;
 function toast(m) { var t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = "none"; }, 3200); }
 var TG = window.Telegram && window.Telegram.WebApp;
-try { if (TG) { TG.ready(); TG.expand(); TG.setHeaderColor && TG.setHeaderColor("#0A0E2A"); TG.setBackgroundColor && TG.setBackgroundColor("#0A0E2A"); } } catch (e) {}
+try { if (TG) { TG.ready(); TG.expand(); TG.disableVerticalSwipes && TG.disableVerticalSwipes(); TG.setHeaderColor && TG.setHeaderColor("#0A0E2A"); TG.setBackgroundColor && TG.setBackgroundColor("#0A0E2A"); } } catch (e) {}
 function haptic() { try { TG && TG.HapticFeedback && TG.HapticFeedback.selectionChanged(); } catch (e) {} }
 function dec(p) { var a = Math.abs(p); return a >= 1000 ? 2 : a >= 10 ? 3 : a >= 1 ? 4 : 5; }
 function fmt(p) { return p == null || !isFinite(p) ? "-" : Number(p).toFixed(dec(p)); }
@@ -174,7 +174,7 @@ function fmt(p) { return p == null || !isFinite(p) ? "-" : Number(p).toFixed(dec
 /* ---------- i18n ---------- */
 var L = {
 fa: {
- tabs: ["سشن‌ها", "چارت", "زبان", "سیگنال", "هوش مصنوعی", "ژورنال", "اتاق ترید", "تنظیمات"],
+ tabs: ["سشن‌ها", "چارت", "زبان", "سیگنال", "هوش", "ژورنال", "اتاق ترید", "تنظیمات"],
  settings: "تنظیمات", save: "ذخیره", clear: "پاک کردن", cancel: "بستن",
  claudeKey: "کلید Claude API", model: "مدل (اختیاری)", tdKey: "کلید Twelve Data (اختیاری، برای طلا و فارکس واقعی)",
  keysNote: "کلیدها فقط روی همین گوشی در مرورگر داخل تلگرام ذخیره می‌شوند و به جای دیگری نمی‌روند.",
@@ -194,7 +194,7 @@ fa: {
  noData: "داده نیامد. اینترنت یا کلید را بررسی کن.", loading: "در حال دریافت…", buy: "خرید", sell: "فروش",
  entry: "ورود", sl: "حد ضرر", tp: "حد سود", rr: "ریسک به ریوارد", dataNote: "طلا بدون کلید Twelve Data با PAXG نمایش داده می‌شود که قیمتش به طلا نزدیک است ولی همان XAUUSD نیست.",
  aiHello: "سلام. درباره بازار، سشن‌ها یا معاملاتت بپرس. من قیمت‌های لحظه‌ای و تحلیل باز شده را می‌بینم.",
- aiPh: "پیام بنویس یا با میکروفون بگو…", noKey: "اول کلید Claude API را در تب «تنظیمات» وارد کن.",
+ aiPh: "پیام بنویس یا با میکروفون بگو…", noKey: "اول کلید Gemini یا Claude را در تب «تنظیمات» وارد کن.",
  thinking: "در حال فکر کردن…", micNo: "میکروفون این مرورگر کار نمی‌کند. از میکروفون صفحه‌کلید گوشی استفاده کن.",
  micDenied: "اجازه میکروفون داده نشد. در تنظیمات تلگرام اجازه بده یا از میکروفون صفحه‌کلید استفاده کن.",
  micHear: "چیزی نشنیدم. دوباره بگو.", micNet: "برای تشخیص صدا اینترنت لازم است.", speakNo: "صدای خوانش برای این زبان روی گوشی نصب نیست.",
@@ -203,8 +203,8 @@ fa: {
  moods: ["آرام", "عادی", "عجول", "خسته", "عصبانی"], setR: "ثبت نتیجه", del: "حذف", copyCsv: "کپی CSV",
  st: { n: "معاملات", wr: "درصد برد", tot: "مجموع R", avg: "میانگین R", streak: "روند فعلی", dd: "بیشترین افت R" },
  openTrade: "باز", copied: "کپی شد", needSym: "نماد و ورود را وارد کن.",
- roomHint: "اتاق ترید فقط نظر می‌دهد و هیچ معامله‌ای را خودکار باز نمی‌کند.", roomKey: "برای اتاق هم همان کلید Claude API لازم است.",
- aiSys: "فارسی و کوتاه جواب بده.", tzT: "منطقه زمانی", tzAuto: "خودکار (ساعت گوشی)", fmt24: "قالب ساعت", f24: "۲۴ ساعته", f12: "۱۲ ساعته", chooseLang: "زبان برنامه",
+ roomHint: "اتاق ترید فقط نظر می‌دهد و هیچ معامله‌ای را خودکار باز نمی‌کند.", roomKey: "اتاق هم همان کلید هوش مصنوعی را از تنظیمات می‌خواهد.",
+ aiSys: "فارسی و کوتاه جواب بده.", tzT: "منطقه زمانی", noDraft: "روند الان خنثی است و جهت روشنی نیست. پیشنهادی داده نمی‌شود. صبر کن تا جهت مشخص شود.", gKey: "کلید Gemini (رایگان از Google AI Studio)", provT: "هوش مصنوعی فعال", gModel: "مدل Gemini (اختیاری)", tzAuto: "خودکار (ساعت گوشی)", fmt24: "قالب ساعت", f24: "۲۴ ساعته", f12: "۱۲ ساعته", chooseLang: "زبان برنامه",
 },
 en: {
  tabs: ["Sessions", "Chart", "Language", "Signals", "AI", "Journal", "Room", "Settings"],
@@ -227,7 +227,7 @@ en: {
  noData: "No data. Check your connection or key.", loading: "Loading…", buy: "Buy", sell: "Sell",
  entry: "Entry", sl: "Stop loss", tp: "Take profit", rr: "Risk:reward", dataNote: "Without a Twelve Data key, gold is shown as PAXG, which tracks gold closely but is not XAUUSD itself.",
  aiHello: "Hi. Ask about the market, sessions or your trades. I can see live prices and the analysis you opened.",
- aiPh: "Type, or use the mic…", noKey: "Enter your Claude API key in the Settings tab first.",
+ aiPh: "Type, or use the mic…", noKey: "Enter a Gemini or Claude key in the Settings tab first.",
  thinking: "Thinking…", micNo: "Speech input isn't available in this browser. Use your keyboard's mic.",
  micDenied: "Microphone permission denied. Allow it in Telegram settings or use your keyboard's mic.",
  micHear: "Didn't hear anything. Try again.", micNet: "Speech recognition needs internet.", speakNo: "No voice for this language is installed on the phone.",
@@ -236,8 +236,8 @@ en: {
  moods: ["Calm", "Normal", "Rushed", "Tired", "Angry"], setR: "Set result", del: "Delete", copyCsv: "Copy CSV",
  st: { n: "Trades", wr: "Win rate", tot: "Total R", avg: "Avg R", streak: "Streak", dd: "Max drawdown R" },
  openTrade: "open", copied: "Copied", needSym: "Enter symbol and entry.",
- roomHint: "The room only gives an opinion. It never opens a trade by itself.", roomKey: "The room needs the same Claude API key.",
- aiSys: "Reply in English, briefly.", tzT: "Time zone", tzAuto: "Automatic (phone time)", fmt24: "Clock format", f24: "24-hour", f12: "12-hour", chooseLang: "App language",
+ roomHint: "The room only gives an opinion. It never opens a trade by itself.", roomKey: "The room uses the same AI key from Settings.",
+ aiSys: "Reply in English, briefly.", tzT: "Time zone", noDraft: "The trend is flat with no clear direction, so no idea is offered. Wait for direction.", gKey: "Gemini key (free from Google AI Studio)", provT: "Active AI", gModel: "Gemini model (optional)", tzAuto: "Automatic (phone time)", fmt24: "Clock format", f24: "24-hour", f12: "12-hour", chooseLang: "App language",
 },
 ar: {
  tabs: ["الجلسات", "الشارت", "اللغة", "الإشارات", "الذكاء", "اليوميات", "الغرفة", "الإعدادات"],
@@ -260,7 +260,7 @@ ar: {
  noData: "لا توجد بيانات. تحقق من الاتصال أو المفتاح.", loading: "جارٍ التحميل…", buy: "شراء", sell: "بيع",
  entry: "الدخول", sl: "وقف الخسارة", tp: "جني الربح", rr: "المخاطرة:العائد", dataNote: "بدون مفتاح Twelve Data يظهر الذهب كـ PAXG وهو قريب من الذهب لكنه ليس XAUUSD نفسه.",
  aiHello: "مرحباً. اسألني عن السوق أو الجلسات أو صفقاتك. أرى الأسعار الحية والتحليل المفتوح.",
- aiPh: "اكتب أو استخدم الميكروفون…", noKey: "أدخل مفتاح Claude API في تبويب «الإعدادات» أولاً.",
+ aiPh: "اكتب أو استخدم الميكروفون…", noKey: "أدخل مفتاح Gemini أو Claude في تبويب «الإعدادات» أولاً.",
  thinking: "جارٍ التفكير…", micNo: "الإدخال الصوتي غير متاح في هذا المتصفح. استخدم ميكروفون لوحة المفاتيح.",
  micDenied: "تم رفض إذن الميكروفون. اسمح به في إعدادات تيليجرام أو استخدم ميكروفون لوحة المفاتيح.",
  micHear: "لم أسمع شيئاً. حاول مرة أخرى.", micNet: "التعرف على الصوت يحتاج إنترنت.", speakNo: "لا يوجد صوت لهذه اللغة على الهاتف.",
@@ -269,8 +269,8 @@ ar: {
  moods: ["هادئ", "عادي", "متسرع", "متعب", "غاضب"], setR: "تسجيل النتيجة", del: "حذف", copyCsv: "نسخ CSV",
  st: { n: "الصفقات", wr: "نسبة الربح", tot: "مجموع R", avg: "متوسط R", streak: "السلسلة", dd: "أكبر تراجع R" },
  openTrade: "مفتوحة", copied: "تم النسخ", needSym: "أدخل الرمز وسعر الدخول.",
- roomHint: "الغرفة تعطي رأياً فقط ولا تفتح أي صفقة تلقائياً.", roomKey: "الغرفة تحتاج نفس مفتاح Claude API.",
- aiSys: "أجب بالعربية وباختصار.", tzT: "المنطقة الزمنية", tzAuto: "تلقائي (وقت الهاتف)", fmt24: "نظام الساعة", f24: "24 ساعة", f12: "12 ساعة", chooseLang: "لغة التطبيق",
+ roomHint: "الغرفة تعطي رأياً فقط ولا تفتح أي صفقة تلقائياً.", roomKey: "الغرفة تستخدم نفس مفتاح الذكاء من الإعدادات.",
+ aiSys: "أجب بالعربية وباختصار.", tzT: "المنطقة الزمنية", noDraft: "الاتجاه محايد حالياً ولا توجد فكرة. انتظر اتجاهاً واضحاً.", gKey: "مفتاح Gemini (مجاني من Google AI Studio)", provT: "الذكاء المفعّل", gModel: "نموذج Gemini (اختياري)", tzAuto: "تلقائي (وقت الهاتف)", fmt24: "نظام الساعة", f24: "24 ساعة", f12: "12 ساعة", chooseLang: "لغة التطبيق",
 }};
 var lang = ls("sp_lang") || "fa"; if (!L[lang]) lang = "fa";
 function T() { return L[lang]; }
@@ -454,7 +454,7 @@ function analyse(cd) {
   var trend = a20 > a50 && px > a50 ? "up" : a20 < a50 && px < a50 ? "down" : "flat";
   var lv = findLevels(cd, A), R = rsi(cl, 14);
   var dir = trend === "down" ? "sell" : "buy", draft = null;
-  if (trend !== "flat" || true) {
+  if (trend !== "flat") {
     var entry = px, sl, tp, below = lv.filter(function (x) { return x.side === "L" && x.p < px; }), above = lv.filter(function (x) { return x.side === "H" && x.p > px; });
     if (dir === "buy") {
       sl = below.length ? below[0].p - 0.2 * A : px - 1.5 * A;
@@ -527,6 +527,7 @@ function paintAnalysis() {
     '<div class="card"><h3>' + esc(t.liq) + "</h3>" + a.lv.map(function (l) {
       return '<div class="lv ' + (l.swept ? "sw" : "") + '"><span><span class="tag ' + (l.side === "H" ? "h" : "l") + '">' + l.kind + "</span>" + esc(l.side === "H" ? t.buyside : t.sellside) + '</span><span class="ltr"><b>' + fmt(l.p) + '</b> <small class="mut">' + esc(l.swept ? t.swept : t.unswept) + "</small></span></div>";
     }).join("") + "</div>";
+  if (!d) h += '<div class="card mut">' + esc(t.noDraft) + "</div>";
   if (d) h += '<div class="card"><h3>' + esc(t.draft) + "</h3><div class=\"grid2\"><div class=\"kv\"><small>" + esc(d.dir === "buy" ? t.buy : t.sell) + "</small><b class=\"ltr\">" + fmt(d.entry) + '</b></div><div class="kv"><small>' + esc(t.rr) + '</small><b class="ltr">' + d.rr.toFixed(2) + '</b></div><div class="kv"><small>' + esc(t.sl) + '</small><b class="ltr">' + fmt(d.sl) + '</b></div><div class="kv"><small>' + esc(t.tp) + '</small><b class="ltr">' + fmt(d.tp) + '</b></div></div><div class="row" style="margin-top:10px"><button class="btn grow" id="toroom">' + esc(t.sendRoom) + '</button><button class="btn alt grow" id="toai">' + esc(t.aiRead) + "</button></div></div>";
   b.innerHTML = h;
   if ($("toroom")) $("toroom").onclick = sendToRoom;
@@ -549,6 +550,33 @@ function sendToRoom() {
 
 /* ---------- AI ---------- */
 function claudeKey() { return (ls("room_key") || "").trim(); }
+function gKey() { return (ls("sp_gkey") || "").trim(); }
+function prov() { var p = ls("sp_prov"); return p === "claude" || p === "gemini" ? p : (claudeKey() && !gKey() ? "claude" : "gemini"); }
+function aiReady() { return prov() === "claude" ? !!claudeKey() : !!gKey(); }
+
+function gmodels() { var c = (ls("sp_gmodel") || "").trim(), ok = ls("sp_gmodel_ok"); var L0 = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]; if (c) return [c]; if (ok) return [ok].concat(L0.filter(function (x) { return x !== ok; })); return L0; }
+async function geminiCall(system, msgs, maxTok, signal) {
+  var key = (ls("sp_gkey") || "").trim(); if (!key) throw { code: "not_granted", message: "no key" };
+  var contents = msgs.map(function (m) { return { role: m.role === "assistant" ? "model" : "user", parts: m.parts || [{ text: m.content }] }; }), ms = gmodels(), last;
+  for (var i = 0; i < ms.length; i++) {
+    var r;
+    try {
+      r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + ms[i] + ":generateContent", { method: "POST", signal: signal,
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: contents, generationConfig: { maxOutputTokens: maxTok || 4096 } }) });
+    } catch (e) { if (e && e.name === "AbortError") throw { code: "cancelled", message: "cancelled" }; throw { code: "upstream_error", message: "network" }; }
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 404) { last = (j.error && j.error.message) || "model not found"; continue; }
+    if (r.status === 429) throw { code: "rate_limited", message: "limit" };
+    if (!r.ok) { var em = (j.error && j.error.message) || ""; if (r.status === 401 || r.status === 403 || /API key/i.test(em)) throw { code: "not_granted", message: em, message2: em }; throw { code: "upstream_error", message: "http " + r.status + " " + em }; }
+    ls("sp_gmodel_ok", ms[i]);
+    var c = j.candidates && j.candidates[0], t = c && c.content && c.content.parts ? c.content.parts.map(function (p) { return p.text || ""; }).join("") : "";
+    if (!t) throw { code: "upstream_error", message: (c && c.finishReason) || "empty" };
+    return t.trim();
+  }
+  throw { code: "upstream_error", message: last || "model" };
+}
+
 function sysPrompt() {
   var t = T(), now = Date.now(), pr = symList().map(function (s) { var d = S.prices[s.id]; return d ? s.name + " " + fmt(d.p) + " (" + d.pc.toFixed(2) + "%)" : null; }).filter(Boolean).join(", ");
   var ss = SESS.map(function (s) { var x = sessState(s, now); return s.k + ": " + (x.open ? "open" : "closed"); }).join(", ");
@@ -558,6 +586,7 @@ function sysPrompt() {
     (S.ana ? "\nOpen analysis: " + anaSummary() : "");
 }
 function callClaude(msgs) {
+  if (prov() === "gemini") return geminiCall(sysPrompt(), msgs, 4096);
   var key = claudeKey(); if (!key) return Promise.reject({ nokey: true });
   var model = (ls("room_model") || "").trim() || "claude-sonnet-5-5";
   return fetch("https://api.anthropic.com/v1/messages", {
@@ -575,11 +604,11 @@ function renderAI() {
     '<button class="ib" id="snd" style="background:var(--gold);color:#1a1300;border:0" aria-label="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:' + (lang === "en" ? "none" : "scaleX(-1)") + '"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>' +
     '<div style="text-align:center;margin-top:6px;flex:0 0 auto"><button class="btn alt sm" id="cc">' + esc(t.clearChat) + "</button></div>";
   paintChat();
-  $("snd").onclick = function () { var x = $("ain").value.trim(); if (x) { $("ain").value = ""; askAI(x); } };
+  $("snd").onclick = function () { unlockAudio(); var x = $("ain").value.trim(); if (x) { $("ain").value = ""; askAI(x); } };
   $("ain").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("snd").click(); } });
   $("ain").addEventListener("input", function () { this.style.height = "auto"; this.style.height = Math.min(110, this.scrollHeight) + "px"; });
   $("mic").onclick = toggleMic;
-  $("spk").onclick = function () { S.speak = !S.speak; ls("sp_speak", S.speak ? "1" : "0"); this.classList.toggle("on", S.speak); if (!S.speak && window.speechSynthesis) speechSynthesis.cancel(); else if (S.speak && !pickVoice()) toast(t.speakNo); };
+  $("spk").onclick = function () { S.speak = !S.speak; ls("sp_speak", S.speak ? "1" : "0"); this.classList.toggle("on", S.speak); unlockAudio(); if (!S.speak && window.speechSynthesis) speechSynthesis.cancel(); else if (S.speak && !(prov() === "gemini" && gKey()) && !pickVoice()) toast(t.speakNo); };
   $("cc").onclick = function () { S.chat = []; jset("sp_chat", S.chat); paintChat(); };
 }
 function paintChat() {
@@ -590,7 +619,7 @@ function paintChat() {
 }
 function askAI(text) {
   var t = T(); if (S.busy) return;
-  if (!claudeKey()) { toast(t.noKey); showTab(7); return; }
+  if (!aiReady()) { toast(t.noKey); showTab(7); return; }
   S.chat.push({ role: "user", content: text }); S.chat = S.chat.slice(-30); S.busy = true; paintChat();
   var msgs = S.chat.slice(-14).map(function (m) { return { role: m.role, content: m.content }; });
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
@@ -599,12 +628,52 @@ function askAI(text) {
     .then(function () { S.busy = false; jset("sp_chat", S.chat.slice(-30)); paintChat(); });
 }
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function toggleMic() {
+var actx = null;
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {} }
+function canRecord() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext)); }
+function toWav(blob) {
+  return blob.arrayBuffer().then(function (buf) {
+    unlockAudio();
+    return new Promise(function (res, rej) { actx.decodeAudioData(buf, res, rej); });
+  }).then(function (ab) {
+    var rate = 16000, len = Math.max(1, Math.round(ab.duration * rate)), off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, len, rate), src = off.createBufferSource();
+    src.buffer = ab; src.connect(off.destination); src.start(0); return off.startRendering();
+  }).then(function (r) {
+    var d = r.getChannelData(0), n = d.length, o = new DataView(new ArrayBuffer(44 + n * 2));
+    function w(p, s2) { for (var k = 0; k < s2.length; k++) o.setUint8(p + k, s2.charCodeAt(k)); }
+    w(0, "RIFF"); o.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, 1, true);
+    o.setUint32(24, 16000, true); o.setUint32(28, 32000, true); o.setUint16(32, 2, true); o.setUint16(34, 16, true); w(36, "data"); o.setUint32(40, n * 2, true);
+    for (var k = 0; k < n; k++) { var v = Math.max(-1, Math.min(1, d[k])); o.setInt16(44 + k * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true); }
+    return new Blob([o.buffer], { type: "audio/wav" });
+  });
+}
+function b64(blob) { return new Promise(function (res, rej) { var f = new FileReader(); f.onload = function () { res(String(f.result).split(",")[1]); }; f.onerror = rej; f.readAsDataURL(blob); }); }
+function recGemini() {
   var t = T(), b = $("mic");
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    var mt = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].filter(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); })[0] || "";
+    var mr = new MediaRecorder(stream, mt ? { mimeType: mt } : undefined), ch = [], t0 = Date.now();
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+    mr.onstop = function () {
+      stream.getTracks().forEach(function (x) { x.stop(); }); S.rec = null; var bb = $("mic"); if (bb) bb.classList.remove("rec");
+      if (Date.now() - t0 < 700 || !ch.length) { toast(t.micHear); return; }
+      var blob = new Blob(ch, { type: mr.mimeType || mt || "audio/webm" }); toast(t.thinking);
+      toWav(blob).then(b64).then(function (data) {
+        return geminiCall("Transcribe the speech in the audio exactly as spoken, in its original language. Output only the transcript, nothing else. If there is no speech, output nothing.", [{ role: "user", parts: [{ inlineData: { mimeType: "audio/wav", data: data } }, { text: "Transcribe." }] }], 1024);
+      }).then(function (txt) { txt = (txt || "").trim(); if (!txt) { toast(t.micHear); return; } askAI(txt); })
+        .catch(function (e) { toast(t.aiErr + (e && e.message ? " (" + e.message + ")" : "")); });
+    };
+    S.rec = { stop: function () { try { mr.stop(); } catch (e) {} } }; mr.start(); b.classList.add("rec");
+    setTimeout(function () { if (S.rec) S.rec.stop(); }, 60000);
+  }).catch(function () { toast(t.micDenied); });
+}
+function toggleMic() {
+  var t = T(), b = $("mic"); unlockAudio();
   if (S.rec) { try { S.rec.stop(); } catch (e) {} return; }
+  if (prov() === "gemini" && gKey() && canRecord()) { recGemini(); return; }
   if (!SR) { toast(t.micNo); return; }
   var r = new SR(); r.lang = SPEECH[lang]; r.interimResults = true; r.continuous = false; var fin = "";
-  r.onresult = function (e) { var s = ""; for (var i = 0; i < e.results.length; i++) { s += e.results[i][0].transcript; if (e.results[i].isFinal) fin = s; } $("ain").value = s; };
+  r.onresult = function (e) { var s2 = ""; for (var i = 0; i < e.results.length; i++) { s2 += e.results[i][0].transcript; if (e.results[i].isFinal) fin = s2; } $("ain").value = s2; };
   r.onerror = function (e) { var m = e.error; toast(m === "not-allowed" || m === "service-not-allowed" ? t.micDenied : m === "no-speech" ? t.micHear : m === "network" ? t.micNet : t.micNo); };
   r.onend = function () { S.rec = null; var bb = $("mic"); if (bb) bb.classList.remove("rec"); var v = $("ain"); if (v && v.value.trim() && fin) { $("snd").click(); } };
   try { r.start(); S.rec = r; b.classList.add("rec"); } catch (e) { toast(t.micNo); }
@@ -613,11 +682,33 @@ function pickVoice() {
   if (!window.speechSynthesis) return null; var vs = speechSynthesis.getVoices(), p = SPEECH[lang].slice(0, 2);
   return vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(p) === 0; })[0] || null;
 }
-function speakText(s) {
+function localSpeak(s) {
   if (!window.speechSynthesis) return; var v = pickVoice(); if (!v) { toast(T().speakNo); return; }
   speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(s.slice(0, 600)); u.voice = v; u.lang = v.lang; speechSynthesis.speak(u);
 }
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () {};
+var TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
+async function geminiTTS(text) {
+  var key = gKey(); if (!key) throw new Error("no key"); var last;
+  for (var i = 0; i < TTS_MODELS.length; i++) {
+    var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + TTS_MODELS[i] + ":generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ parts: [{ text: text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } } } }) });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) { last = (j.error && j.error.message) || r.status; if (r.status === 404) continue; throw new Error(last); }
+    var p = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0], d = p && p.inlineData && p.inlineData.data;
+    if (!d) throw new Error("no audio"); return d;
+  }
+  throw new Error(last || "tts");
+}
+function playPcm(b64d) {
+  unlockAudio(); var bin = atob(b64d), n = bin.length >> 1, f = new Float32Array(n);
+  for (var i = 0; i < n; i++) { var v = (bin.charCodeAt(2 * i + 1) << 8) | bin.charCodeAt(2 * i); if (v >= 0x8000) v -= 0x10000; f[i] = v / 32768; }
+  var buf = actx.createBuffer(1, n, 24000); buf.getChannelData(0).set(f); var src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination); src.start();
+}
+function speakText(s) {
+  s = String(s).replace(/[*_`#>]/g, "").trim(); if (!s) return;
+  if (prov() === "gemini" && gKey()) { geminiTTS(s.slice(0, 700)).then(playPcm).catch(function () { localSpeak(s); }); return; }
+  localSpeak(s);
+}
 
 /* ---------- journal ---------- */
 function jlist() { return jget("sp_journal", []); }
@@ -682,23 +773,28 @@ function renderRoom() {
   if (!S.roomLoaded) {
     v.innerHTML = '<iframe id="roomframe" title="room" allow="microphone; clipboard-write" src="room.html?v=' + Date.now() + '"></iframe>';
     S.roomLoaded = true;
-    if (!claudeKey()) toast(t.roomKey); else toast(t.roomHint);
+    if (!aiReady()) toast(t.roomKey); else toast(t.roomHint);
   }
 }
 
 /* ---------- settings / time / language tabs ---------- */
 function renderSettings() {
   var t = T(), v = $("v-settings");
-  v.innerHTML = '<div class="card"><label>' + esc(t.claudeKey) + '<input id="sk" type="password" class="ltr" autocomplete="off" placeholder="' + (claudeKey() ? "••••••••" : "sk-ant-…") + '"></label>' +
+  v.innerHTML = '<div class="card"><div class="sm mut">' + esc(t.provT) + '</div><div class="tabs" id="provt" style="margin:6px 0 12px"><button data-p="gemini" class="' + (prov() === "gemini" ? "on" : "") + '">Gemini</button><button data-p="claude" class="' + (prov() === "claude" ? "on" : "") + '">Claude</button></div>' +
+    "<label>" + esc(t.gKey) + '<input id="sg" type="password" class="ltr" autocomplete="off" placeholder="' + (gKey() ? "••••••••" : "AIza…") + '"></label>' +
+    "<label>" + esc(t.gModel) + '<input id="sgm" class="ltr" value="' + esc(ls("sp_gmodel") || "") + '" placeholder="gemini-3.8-flash"></label>' +
+    "<label>" + esc(t.claudeKey) + '<input id="sk" type="password" class="ltr" autocomplete="off" placeholder="' + (claudeKey() ? "••••••••" : "sk-ant-…") + '"></label>' +
     "<label>" + esc(t.model) + '<input id="sm" class="ltr" value="' + esc(ls("room_model") || "") + '" placeholder="claude-sonnet-5-5"></label>' +
     "<label>" + esc(t.tdKey) + '<input id="st" type="password" class="ltr" autocomplete="off" placeholder="' + (tdKey() ? "••••••••" : "") + '"></label>' +
     '<div class="sm mut" style="margin-bottom:12px">' + esc(t.keysNote) + '</div><div class="row"><button class="btn grow" id="ssave">' + esc(t.save) + '</button><button class="btn alt" id="sclr">' + esc(t.clear) + "</button></div></div>";
   $("ssave").onclick = function () {
-    var k = $("sk").value.trim(), m = $("sm").value.trim(), d = $("st").value.trim();
+    var k = $("sk").value.trim(), m = $("sm").value.trim(), d = $("st").value.trim(), g = $("sg").value.trim(), gm = $("sgm").value.trim();
+    if (g) ls("sp_gkey", g); ls("sp_gmodel", gm || null); ls("sp_gmodel_ok", null);
     if (k) ls("room_key", k); ls("room_model", m || null); if (d) { ls("sp_tdkey", d); S.ana = null; $("ticker").innerHTML = ""; }
     toast(t.saved); tick(); S.roomLoaded = false; renderSettings();
   };
-  $("sclr").onclick = function () { ls("room_key", null); ls("sp_tdkey", null); ls("room_model", null); $("ticker").innerHTML = ""; S.ana = null; tick(); renderSettings(); };
+  $("provt").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; ls("sp_prov", b.getAttribute("data-p")); S.roomLoaded = false; renderSettings(); };
+  $("sclr").onclick = function () { ls("sp_gkey", null); ls("sp_gmodel", null); ls("sp_prov", null); ls("room_key", null); ls("sp_tdkey", null); ls("room_model", null); $("ticker").innerHTML = ""; S.ana = null; tick(); renderSettings(); };
   var cur = ls("sp_tz") || "auto";
   v.insertAdjacentHTML("beforeend", '<div class="card"><label>' + esc(t.tzT) + '<select id="tzsel"><option value="auto"' + (cur === "auto" ? " selected" : "") + ">" + esc(t.tzAuto) + "</option>" + TZS.map(function (z) { return '<option value="' + z + '"' + (cur === z ? " selected" : "") + ">" + z + "</option>"; }).join("") + "</select></label>" +
     '<div class="tabs" style="margin:12px 0 0" id="fmtt"><button data-f="0" class="' + (h12() ? "" : "on") + '">' + esc(t.f24) + '</button><button data-f="1" class="' + (h12() ? "on" : "") + '">' + esc(t.f12) + "</button></div></div>");

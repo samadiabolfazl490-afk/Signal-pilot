@@ -1136,6 +1136,31 @@ footer { font-size: .8rem; color: var(--muted); max-width: 75ch; }
     }
   }
 
+
+function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function gmodels() { var c = (ls("sp_gmodel") || "").trim(), ok = ls("sp_gmodel_ok"); var L0 = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]; if (c) return [c]; if (ok) return [ok].concat(L0.filter(function (x) { return x !== ok; })); return L0; }
+async function geminiCall(system, msgs, maxTok, signal) {
+  var key = (ls("sp_gkey") || "").trim(); if (!key) throw { code: "not_granted", message: "no key" };
+  var contents = msgs.map(function (m) { return { role: m.role === "assistant" ? "model" : "user", parts: m.parts || [{ text: m.content }] }; }), ms = gmodels(), last;
+  for (var i = 0; i < ms.length; i++) {
+    var r;
+    try {
+      r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + ms[i] + ":generateContent", { method: "POST", signal: signal,
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: contents, generationConfig: { maxOutputTokens: maxTok || 2048 } }) });
+    } catch (e) { if (e && e.name === "AbortError") throw { code: "cancelled", message: "cancelled" }; throw { code: "upstream_error", message: "network" }; }
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 404) { last = (j.error && j.error.message) || "model not found"; continue; }
+    if (r.status === 429) throw { code: "rate_limited", message: "limit" };
+    if (!r.ok) { var em = (j.error && j.error.message) || ""; if (r.status === 401 || r.status === 403 || /API key/i.test(em)) throw { code: "not_granted", message: em, message2: em }; throw { code: "upstream_error", message: "http " + r.status + " " + em }; }
+    try { localStorage.setItem("sp_gmodel_ok", ms[i]); } catch (e) {}
+    var c = j.candidates && j.candidates[0], t = c && c.content && c.content.parts ? c.content.parts.map(function (p) { return p.text || ""; }).join("") : "";
+    if (!t) throw { code: "upstream_error", message: (c && c.finishReason) || "empty" };
+    return t.trim();
+  }
+  throw { code: "upstream_error", message: last || "model" };
+}
+
   function makeSample() {
     var TIER = { quick: "claude-haiku-5-5", "default": "claude-sonnet-5-5", complex: "claude-sonnet-5-5" };
     function err(code, message) { return { code: code, message: message }; }
@@ -1160,6 +1185,13 @@ footer { font-size: .8rem; color: var(--muted); max-width: 75ch; }
     }
     async function raw(prompt, o) {
       var key = ""; try { key = localStorage.getItem("room_key") || ""; } catch (e) {}
+      var gk = (ls("sp_gkey") || "").trim(), pv = ls("sp_prov"), useG = pv === "gemini" || (pv !== "claude" && gk && !key) || (!key && gk);
+      if (useG) {
+        var parts = []; if (o.images) parts.push({ inlineData: { mimeType: "image/jpeg", data: await toB64(o.images) } });
+        parts.push({ text: prompt });
+        try { return await geminiCall("You are an agent inside a trading room. Follow the user's format instructions exactly.", [{ role: "user", parts: parts }], 8192, o.signal); }
+        catch (e) { if (e && e.code) throw e; throw err("upstream_error", String(e && e.message || e)); }
+      }
       if (!key) throw err("not_granted", "no key");
       var content = [];
       if (o.images) content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: await toB64(o.images) } });
@@ -1230,8 +1262,8 @@ footer { font-size: .8rem; color: var(--muted); max-width: 75ch; }
 <script>
 (function () {
   var inp = document.getElementById("apikey"), ban = document.getElementById("banner");
-  function has() { try { return !!localStorage.getItem("room_key"); } catch (e) { return false; } }
-  function hint() { if (!has()) { ban.textContent = "برای شروع، کلید Claude API را در بخش بالای صفحه وارد کن."; ban.classList.add("on"); document.getElementById("keybox").open = true; } }
+  function has() { try { return !!(localStorage.getItem("room_key") || localStorage.getItem("sp_gkey")); } catch (e) { return false; } }
+  function hint() { if (!has()) { ban.textContent = "برای شروع، کلید هوش مصنوعی را در تب «تنظیمات» مینی‌اپ وارد کن (یا اینجا کلید Claude را بگذار)."; ban.classList.add("on"); document.getElementById("keybox").open = true; } }
   document.getElementById("savekey").addEventListener("click", function () {
     var mv = document.getElementById("apimodel").value.trim(); try { if (mv) localStorage.setItem("room_model", mv); } catch (e) {}
     var v = inp.value.trim(); if (!v) return;
