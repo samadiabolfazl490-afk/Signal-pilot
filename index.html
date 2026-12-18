@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0A0E2A">
 <title>Signal Pilot</title>
+<!-- build 2026-12-18c -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -204,7 +205,7 @@ fa: {
  st: { n: "معاملات", wr: "درصد برد", tot: "مجموع R", avg: "میانگین R", streak: "روند فعلی", dd: "بیشترین افت R" },
  openTrade: "باز", copied: "کپی شد", needSym: "نماد و ورود را وارد کن.",
  roomHint: "اتاق ترید فقط نظر می‌دهد و هیچ معامله‌ای را خودکار باز نمی‌کند.", roomKey: "اتاق هم همان کلید هوش مصنوعی را از تنظیمات می‌خواهد.",
- aiSys: "فارسی و کوتاه جواب بده.", tzT: "منطقه زمانی", noDraft: "روند الان خنثی است و جهت روشنی نیست. پیشنهادی داده نمی‌شود. صبر کن تا جهت مشخص شود.", gKey: "کلید Gemini (رایگان از Google AI Studio)", provT: "هوش مصنوعی فعال", gModel: "مدل Gemini (اختیاری)", tzAuto: "خودکار (ساعت گوشی)", fmt24: "قالب ساعت", f24: "۲۴ ساعته", f12: "۱۲ ساعته", chooseLang: "زبان برنامه",
+ aiSys: "فارسی و کوتاه جواب بده.", tzT: "منطقه زمانی", noDraft: "روند الان خنثی است و جهت روشنی نیست. پیشنهادی داده نمی‌شود. صبر کن تا جهت مشخص شود.", gKey: "کلید Gemini (رایگان از Google AI Studio)", provT: "هوش مصنوعی فعال", gModel: "مدل Gemini", gCustom: "یا اسم مدل دلخواه", tzAuto: "خودکار (ساعت گوشی)", fmt24: "قالب ساعت", f24: "۲۴ ساعته", f12: "۱۲ ساعته", chooseLang: "زبان برنامه",
 },
 en: {
  tabs: ["Sessions", "Chart", "Language", "Signals", "AI", "Journal", "Room", "Settings"],
@@ -237,7 +238,7 @@ en: {
  st: { n: "Trades", wr: "Win rate", tot: "Total R", avg: "Avg R", streak: "Streak", dd: "Max drawdown R" },
  openTrade: "open", copied: "Copied", needSym: "Enter symbol and entry.",
  roomHint: "The room only gives an opinion. It never opens a trade by itself.", roomKey: "The room uses the same AI key from Settings.",
- aiSys: "Reply in English, briefly.", tzT: "Time zone", noDraft: "The trend is flat with no clear direction, so no idea is offered. Wait for direction.", gKey: "Gemini key (free from Google AI Studio)", provT: "Active AI", gModel: "Gemini model (optional)", tzAuto: "Automatic (phone time)", fmt24: "Clock format", f24: "24-hour", f12: "12-hour", chooseLang: "App language",
+ aiSys: "Reply in English, briefly.", tzT: "Time zone", noDraft: "The trend is flat with no clear direction, so no idea is offered. Wait for direction.", gKey: "Gemini key (free from Google AI Studio)", provT: "Active AI", gModel: "Gemini model", gCustom: "Or a custom model name", tzAuto: "Automatic (phone time)", fmt24: "Clock format", f24: "24-hour", f12: "12-hour", chooseLang: "App language",
 },
 ar: {
  tabs: ["الجلسات", "الشارت", "اللغة", "الإشارات", "الذكاء", "اليوميات", "الغرفة", "الإعدادات"],
@@ -270,7 +271,7 @@ ar: {
  st: { n: "الصفقات", wr: "نسبة الربح", tot: "مجموع R", avg: "متوسط R", streak: "السلسلة", dd: "أكبر تراجع R" },
  openTrade: "مفتوحة", copied: "تم النسخ", needSym: "أدخل الرمز وسعر الدخول.",
  roomHint: "الغرفة تعطي رأياً فقط ولا تفتح أي صفقة تلقائياً.", roomKey: "الغرفة تستخدم نفس مفتاح الذكاء من الإعدادات.",
- aiSys: "أجب بالعربية وباختصار.", tzT: "المنطقة الزمنية", noDraft: "الاتجاه محايد حالياً ولا توجد فكرة. انتظر اتجاهاً واضحاً.", gKey: "مفتاح Gemini (مجاني من Google AI Studio)", provT: "الذكاء المفعّل", gModel: "نموذج Gemini (اختياري)", tzAuto: "تلقائي (وقت الهاتف)", fmt24: "نظام الساعة", f24: "24 ساعة", f12: "12 ساعة", chooseLang: "لغة التطبيق",
+ aiSys: "أجب بالعربية وباختصار.", tzT: "المنطقة الزمنية", noDraft: "الاتجاه محايد حالياً ولا توجد فكرة. انتظر اتجاهاً واضحاً.", gKey: "مفتاح Gemini (مجاني من Google AI Studio)", provT: "الذكاء المفعّل", gModel: "نموذج Gemini", gCustom: "أو اسم نموذج مخصص", tzAuto: "تلقائي (وقت الهاتف)", fmt24: "نظام الساعة", f24: "24 ساعة", f12: "12 ساعة", chooseLang: "لغة التطبيق",
 }};
 var lang = ls("sp_lang") || "fa"; if (!L[lang]) lang = "fa";
 function T() { return L[lang]; }
@@ -778,23 +779,32 @@ function renderRoom() {
 }
 
 /* ---------- settings / time / language tabs ---------- */
+var GM = [
+  ["", { fa: "خودکار (بهترین مدل موجود)", en: "Auto (best available)", ar: "تلقائي (أفضل نموذج متاح)" }],
+  ["gemini-3.8-flash", { fa: "قوی: 3.8 Flash", en: "Strong: 3.8 Flash", ar: "قوي: 3.8 Flash" }],
+  ["gemini-3.6-flash", { fa: "متعادل: 3.6 Flash", en: "Balanced: 3.6 Flash", ar: "متوازن: 3.6 Flash" }],
+  ["gemini-3.5-flash-lite", { fa: "سریع و سبک: 3.5 Flash-Lite", en: "Fast and light: 3.5 Flash-Lite", ar: "سريع وخفيف: 3.5 Flash-Lite" }],
+  ["gemini-3.1-flash-lite", { fa: "سبک‌تر: 3.1 Flash-Lite", en: "Lightest: 3.1 Flash-Lite", ar: "الأخف: 3.1 Flash-Lite" }]
+];
 function renderSettings() {
   var t = T(), v = $("v-settings");
   v.innerHTML = '<div class="card"><div class="sm mut">' + esc(t.provT) + '</div><div class="tabs" id="provt" style="margin:6px 0 12px"><button data-p="gemini" class="' + (prov() === "gemini" ? "on" : "") + '">Gemini</button><button data-p="claude" class="' + (prov() === "claude" ? "on" : "") + '">Claude</button></div>' +
     "<label>" + esc(t.gKey) + '<input id="sg" type="password" class="ltr" autocomplete="off" placeholder="' + (gKey() ? "••••••••" : "AIza…") + '"></label>' +
-    "<label>" + esc(t.gModel) + '<input id="sgm" class="ltr" value="' + esc(ls("sp_gmodel") || "") + '" placeholder="gemini-3.8-flash"></label>' +
+    "<label>" + esc(t.gModel) + '<select id="sgsel">' + GM.map(function (m) { return '<option value="' + m[0] + '"' + ((ls("sp_gmodel") || "") === m[0] ? " selected" : "") + ">" + esc(m[1][lang] || m[1].en) + "</option>"; }).join("") + "</select></label>" +
+    '<label>' + esc(t.gCustom) + '<input id="sgm" class="ltr" value="' + esc(GM.some(function (m) { return m[0] === (ls("sp_gmodel") || ""); }) ? "" : (ls("sp_gmodel") || "")) + '" placeholder="gemini-…"></label>' +
     "<label>" + esc(t.claudeKey) + '<input id="sk" type="password" class="ltr" autocomplete="off" placeholder="' + (claudeKey() ? "••••••••" : "sk-ant-…") + '"></label>' +
     "<label>" + esc(t.model) + '<input id="sm" class="ltr" value="' + esc(ls("room_model") || "") + '" placeholder="claude-sonnet-5-5"></label>' +
     "<label>" + esc(t.tdKey) + '<input id="st" type="password" class="ltr" autocomplete="off" placeholder="' + (tdKey() ? "••••••••" : "") + '"></label>' +
     '<div class="sm mut" style="margin-bottom:12px">' + esc(t.keysNote) + '</div><div class="row"><button class="btn grow" id="ssave">' + esc(t.save) + '</button><button class="btn alt" id="sclr">' + esc(t.clear) + "</button></div></div>";
   $("ssave").onclick = function () {
-    var k = $("sk").value.trim(), m = $("sm").value.trim(), d = $("st").value.trim(), g = $("sg").value.trim(), gm = $("sgm").value.trim();
+    var k = $("sk").value.trim(), m = $("sm").value.trim(), d = $("st").value.trim(), g = $("sg").value.trim(), gm = $("sgm").value.trim() || $("sgsel").value;
     if (g) ls("sp_gkey", g); ls("sp_gmodel", gm || null); ls("sp_gmodel_ok", null);
     if (k) ls("room_key", k); ls("room_model", m || null); if (d) { ls("sp_tdkey", d); S.ana = null; $("ticker").innerHTML = ""; }
     toast(t.saved); tick(); S.roomLoaded = false; renderSettings();
   };
   $("provt").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; ls("sp_prov", b.getAttribute("data-p")); S.roomLoaded = false; renderSettings(); };
   $("sclr").onclick = function () { ls("sp_gkey", null); ls("sp_gmodel", null); ls("sp_prov", null); ls("room_key", null); ls("sp_tdkey", null); ls("room_model", null); $("ticker").innerHTML = ""; S.ana = null; tick(); renderSettings(); };
+  v.insertAdjacentHTML("beforeend", '<div class="sm mut ltr" style="text-align:center;margin-top:8px">build 2026-12-18c</div>');
   var cur = ls("sp_tz") || "auto";
   v.insertAdjacentHTML("beforeend", '<div class="card"><label>' + esc(t.tzT) + '<select id="tzsel"><option value="auto"' + (cur === "auto" ? " selected" : "") + ">" + esc(t.tzAuto) + "</option>" + TZS.map(function (z) { return '<option value="' + z + '"' + (cur === z ? " selected" : "") + ">" + z + "</option>"; }).join("") + "</select></label>" +
     '<div class="tabs" style="margin:12px 0 0" id="fmtt"><button data-f="0" class="' + (h12() ? "" : "on") + '">' + esc(t.f24) + '</button><button data-f="1" class="' + (h12() ? "on" : "") + '">' + esc(t.f12) + "</button></div></div>");
