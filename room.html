@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0E2A">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>اتاق ترید</title>
+<meta name="claude:search" content="اتاق ترید سه‌بعدی با چند ربات انسان‌نما که پشت میز نشسته‌اند و با کشیدن صحنه می‌چرخد؛ ربات‌های هوش مصنوعی و به یک تلویزیون چارت نگاه می‌کنند: روانشناس، ناظر بازار، تحلیلگر ستاپ و نقدینگی و مدیر ریسک. فایل کندل CSV بارگذاری می‌شود، سقف و کف‌های نقدینگی روی چارت علامت می‌خورند و مدیر اتاق اجازه ورود، صبر یا ممنوعیت را صادر می‌کند. صفحه فارسی و راست‌به‌چین است با صحنه تصویری اتاق و فرم پرونده معامله.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+/* Layout: right column holds the trade file (form); left column is the room: manager verdict on top, four agent seats beneath. */
+:root {
+  --bg: #EEF1F3;
+  --surface: #FFFFFF;
+  --surface2: #E4E9ED;
+  --fg: #14202A;
+  --muted: #5A6A77;
+  --line: #CBD4DB;
+  --accent: #1B6B7F;
+  --accent-fg: #FFFFFF;
+  --ok: #1F7A4D;
+  --warn: #A8660A;
+  --bad: #B3342B;
+  --font: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F161C; --surface: #162029; --surface2: #1D2A35; --fg: #E6EDF2; --muted: #92A4B2;
+    --line: #2B3A47; --accent: #5BB4C8; --accent-fg: #0B1A20; --ok: #4FC98A; --warn: #E3A650; --bad: #F0776D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F161C; --surface: #162029; --surface2: #1D2A35; --fg: #E6EDF2; --muted: #92A4B2;
+  --line: #2B3A47; --accent: #5BB4C8; --accent-fg: #0B1A20; --ok: #4FC98A; --warn: #E3A650; --bad: #F0776D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.7;
+  padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1400px; margin-inline: auto; display: grid; gap: 24px; }
+h1, h2, h3 { margin: 0; line-height: 1.35; text-wrap: balance; }
+h1 { font-size: 1.9rem; font-weight: 700; }
+h2 { font-size: 1.05rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+.muted { color: var(--muted); }
+.sub { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.sessions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .85rem; }
+.chip { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); }
+.chip.on { border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.layout { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 700; color: var(--accent); font-size: .9rem; letter-spacing: .02em; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); min-width: 0; }
+input, select, textarea, button { font: inherit; }
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-width: 0;
+}
+input[type="number"], input.ltr { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+textarea { resize: vertical; min-height: 64px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.checks { display: grid; gap: 6px; }
+.check { display: flex; gap: 8px; align-items: center; color: var(--fg); font-size: .9rem; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.range-out { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
+.note { font-size: .8rem; color: var(--muted); margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button.primary, button.ghost { border-radius: 6px; padding: 10px 16px; cursor: pointer; border: 1px solid var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-fg); font-weight: 700; flex: 1 1 auto; }
+button.ghost { background: transparent; color: var(--accent); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.preview { display: none; max-width: 100%; max-height: 120px; border-radius: 6px; border: 1px solid var(--line); }
+.preview.on { display: block; }
+.room { display: grid; gap: 16px; min-width: 0; }
+.verdict { border: 2px solid var(--line); border-radius: 8px; background: var(--surface); padding: 20px; display: grid; gap: 10px; }
+.verdict[data-s="allow"] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.verdict[data-s="wait"] { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+.verdict[data-s="deny"] { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
+.verdict .label { font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
+.verdict .stamp { font-size: 1.6rem; font-weight: 700; }
+.verdict[data-s="allow"] .stamp { color: var(--ok); }
+.verdict[data-s="wait"] .stamp { color: var(--warn); }
+.verdict[data-s="deny"] .stamp { color: var(--bad); }
+.verdict ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.verdict h3 { font-size: .85rem; color: var(--muted); }
+.seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) { .seats { grid-template-columns: minmax(0, 1fr); } }
+.seat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.seat-head { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
+.seat-head p { margin: 0; font-size: .8rem; color: var(--muted); }
+.lamp { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; white-space: nowrap; color: var(--muted); }
+.lamp i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: inline-block; }
+.seat[data-s="ok"] .lamp { color: var(--ok); } .seat[data-s="ok"] .lamp i { background: var(--ok); }
+.seat[data-s="warn"] .lamp { color: var(--warn); } .seat[data-s="warn"] .lamp i { background: var(--warn); }
+.seat[data-s="block"] .lamp { color: var(--bad); } .seat[data-s="block"] .lamp i { background: var(--bad); }
+.seat[data-s="running"] .lamp i { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+.seat[data-s="error"] .lamp { color: var(--bad); } .seat[data-s="error"] .lamp i { background: var(--bad); }
+@keyframes pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .seat[data-s="running"] .lamp i { animation: none; } }
+.seat .headline { margin: 0; font-weight: 500; }
+.seat ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+.score { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.score b { display: block; height: 100%; width: 0; background: var(--accent); }
+.banner { border: 1px solid var(--bad); color: var(--bad); border-radius: 6px; padding: 8px 12px; font-size: .9rem; display: none; }
+.banner.on { display: block; }
+.calc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; direction: rtl; }
+:root { --screen: #0E1419; --scr-fg: #C9D6DF; --scr-mut: #6F8393; --scr-accent: #6CC4D8; --scr-warn: #E3A650; --up: #3DBE86; --down: #E8685E; --tv: #1B252E; }
+.scene { background: #0A0E2A; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; position: relative; aspect-ratio: 16 / 9; min-height: 460px; }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+.wall { fill: var(--surface2); } .floor { fill: var(--surface); }
+.tv, .tvstand { fill: var(--tv); } .screen { fill: var(--screen); }
+.scrtxt { fill: var(--scr-fg); font-size: 10px; font-family: var(--font); }
+.scrmut { fill: var(--scr-mut); font-size: 10px; font-family: var(--font); }
+.cu { fill: var(--up); stroke: var(--up); } .cd { fill: var(--down); stroke: var(--down); }
+.l-pd { stroke: var(--scr-accent); } .l-eq { stroke: var(--scr-warn); } .l-sw { stroke: var(--scr-mut); }
+.l-en { stroke: var(--scr-fg); } .l-sl { stroke: var(--down); } .l-tp { stroke: var(--up); }
+.lvl { stroke-width: 1; stroke-dasharray: 4 3; }
+.lvl.swept { opacity: .45; }
+.rb .head, .rb .body { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
+.rb .visor { fill: var(--surface2); stroke: var(--muted); stroke-width: 1.5; }
+.rb .eye, .rb .ant { fill: var(--muted); } .rb .antl { stroke: var(--muted); stroke-width: 2; }
+.desk { fill: var(--surface2); stroke: var(--muted); stroke-width: 2; }
+.nm { fill: var(--fg); font-size: 18px; text-anchor: middle; font-family: var(--font); }
+.rb .badge { display: none; } .rb:not([data-s="idle"]) .badge { display: inline; }
+.badge text { fill: var(--bg); font-size: 15px; font-weight: 700; text-anchor: middle; font-family: var(--font); }
+.badge circle { fill: var(--muted); }
+.rb[data-s="ok"] .visor { fill: color-mix(in srgb, var(--ok) 28%, var(--surface)); } .rb[data-s="ok"] .eye, .rb[data-s="ok"] .ant { fill: var(--ok); } .rb[data-s="ok"] .badge circle { fill: var(--ok); }
+.rb[data-s="warn"] .visor { fill: color-mix(in srgb, var(--warn) 28%, var(--surface)); } .rb[data-s="warn"] .eye, .rb[data-s="warn"] .ant { fill: var(--warn); } .rb[data-s="warn"] .badge circle { fill: var(--warn); }
+.rb[data-s="block"] .visor, .rb[data-s="error"] .visor { fill: color-mix(in srgb, var(--bad) 28%, var(--surface)); } .rb[data-s="block"] .eye, .rb[data-s="block"] .ant, .rb[data-s="error"] .eye { fill: var(--bad); } .rb[data-s="block"] .badge circle, .rb[data-s="error"] .badge circle { fill: var(--bad); }
+.rb[data-s="running"] .eye, .rb[data-s="running"] .ant { fill: var(--accent); } .rb[data-s="running"] .badge circle { fill: var(--accent); }
+.rb[data-s="running"] .eye { animation: pulse 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .rb[data-s="running"] .eye { animation: none; } }
+.lvls { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.lvls li { border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; background: var(--surface); }
+.lvls li.sw { color: var(--muted); text-decoration: line-through; }
+.bar { display: flex; gap: 8px; }
+.dock { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 20px; }
+.dock summary { cursor: pointer; padding: 14px 0; font-weight: 700; }
+.dock[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.dockform { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; padding-bottom: 20px; }
+@media (max-width: 700px) { .scene { aspect-ratio: 4 / 5; min-height: 480px; } }
+.scene.big { position: fixed; inset: 0; z-index: 100; aspect-ratio: auto; min-height: 0; border-radius: 0; border: 0; }
+.scene .expand { position: absolute; top: 10px; left: 10px; z-index: 3; background: rgba(5,9,18,.7); color: #FFD76A; border: 1px solid #FFC83D; border-radius: 6px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: .8rem; }
+.scene .hint { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(5,9,18,.7); color: #C9D6DF; border-radius: 6px; padding: 3px 10px; font-size: .78rem; pointer-events: none; }
+.chat { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 8px; max-height: 62%; display: flex; flex-direction: column; background: rgba(5,9,18,.94); border: 1px solid #FFC83D; border-radius: 10px; color: #EAF3FA; }
+.chat[hidden] { display: none; }
+.chat-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(255,200,61,.35); }
+.chat-h span { display: flex; gap: 6px; }
+.chat button { background: transparent; color: #FFD76A; border: 1px solid rgba(255,200,61,.6); border-radius: 6px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: .8rem; }
+.chat-m { overflow-y: auto; padding: 10px 12px; display: grid; gap: 8px; align-content: start; min-height: 60px; }
+.chat-m div { padding: 6px 10px; border-radius: 8px; max-width: 92%; font-size: .9rem; white-space: pre-wrap; }
+.chat-m .me { background: #1B2A6B; justify-self: end; } .chat-m .bot { background: #14204F; border: 1px solid rgba(255,200,61,.3); justify-self: start; }
+.chat-i { display: flex; gap: 6px; padding: 8px; border-top: 1px solid rgba(255,200,61,.35); }
+.chat-i input { flex: 1; min-width: 0; background: #0A0E2A; color: #EAF3FA; border: 1px solid #2B3A6B; border-radius: 6px; padding: 6px 10px; font: inherit; }
+.vlog { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .85rem; margin-top: 8px; }
+.vlog button { background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 12px; cursor: pointer; font: inherit; }
+.fab { position: absolute; z-index: 3; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 20px); }
+.fab[hidden] { display: none; }
+.fab button { background: rgba(5,9,18,.78); color: #FFD76A; border: 1px solid #FFC83D; border-radius: 8px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: .85rem; }
+.fab button.go { background: #FFC83D; color: #0A0E2A; font-weight: 700; }
+.fab .stat { background: rgba(5,9,18,.78); color: #C9D6DF; border-radius: 6px; padding: 2px 8px; font-size: .78rem; }
+.fab .stat:empty { display: none; }
+.vstamp { position: absolute; z-index: 3; top: 48px; left: 50%; transform: translateX(-50%); background: rgba(5,9,18,.85); border: 2px solid #7C8CA3; color: #EAF3FA; border-radius: 10px; padding: 4px 18px; font-weight: 700; font-size: 1.1rem; }
+.vstamp[hidden] { display: none; }
+.vstamp[data-s="allow"] { border-color: #39FF9A; color: #39FF9A; } .vstamp[data-s="wait"] { border-color: #FFB938; color: #FFB938; } .vstamp[data-s="deny"] { border-color: #FF4D6A; color: #FF4D6A; }
+@media (max-width: 700px) { .scene .hint { display: none; } }
+footer { font-size: .8rem; color: var(--muted); max-width: 75ch; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>اتاق ترید</h1>
+    </div>
+    <div class="sessions" id="sessions" aria-label="سشن‌های فعال"></div>
+  </header>
+
+  <details class="dock" id="keybox"><summary>کلید Claude API</summary>
+    <div style="display:grid;gap:8px;padding-bottom:16px">
+      <label for="apikey">کلید از console.anthropic.com. فقط روی همین دستگاه ذخیره می‌شود.
+        <input type="password" id="apikey" class="ltr" placeholder="sk-ant-..." autocomplete="off">
+      </label>
+      <label for="apimodel">نام مدل (اختیاری؛ اگر خالی باشد پیش‌فرض اتاق)
+        <input type="text" id="apimodel" class="ltr" placeholder="claude-sonnet-5-5" autocomplete="off">
+      </label>
+      <div class="actions"><button type="button" class="primary" id="savekey">ذخیره</button><button type="button" class="ghost" id="clearkey">پاک کردن</button></div>
+    </div>
+  </details>
+
+  <div class="banner" id="banner" role="alert"></div>
+
+  <section class="room" aria-live="polite">
+      <div class="scene" id="scene"></div>
+      <div class="bar">
+        <button type="button" class="primary" id="go">بفرست به اتاق</button>
+        <button type="button" class="ghost" id="stop" hidden>توقف</button>
+        <span id="status" class="muted" style="align-self:center;font-size:.85rem"></span>
+      </div>
+      <div class="verdict" id="verdict" data-s="idle">
+        <span class="label">تصمیم مدیر اتاق</span>
+        <div class="stamp" id="stamp">منتظر پرونده</div>
+        <p class="muted" id="vhead" style="margin:0">بعد از ارسال پرونده، نظر هر عضو اتاق و تصمیم نهایی اینجا می‌آید.</p>
+        <div id="vbody"></div>
+      </div>
+      <div class="seats" id="seats"></div>
+      <details class="dock"><summary id="lvlt">نقدینگی پیدا شده در چارت</summary><ul class="lvls" id="lvls" style="padding-bottom:16px"></ul></details>
+      <div class="calc" id="calc"></div>
+      <details class="dock" id="dockfile"><summary>پرونده معامله</summary>
+      <form class="dockform" id="file" novalidate autocomplete="off">
+
+      <fieldset>
+        <legend>معامله</legend>
+        <div class="row">
+          <label for="symbol">نماد
+            <input type="text" id="symbol" class="ltr" value="XAUUSD">
+          </label>
+          <label for="dir">جهت
+            <select id="dir"><option value="buy">خرید (Long)</option><option value="sell">فروش (Short)</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <label for="entry">ورود <input type="number" id="entry" step="any" value="2650.0"></label>
+          <label for="sl">حد ضرر <input type="number" id="sl" step="any" value="2644.0"></label>
+        </div>
+        <div class="row">
+          <label for="tp">حد سود <input type="number" id="tp" step="any" value="2668.0"></label>
+          <label for="tf">تایم‌فریم ورود
+            <select id="tf"><option>M1</option><option selected>M5</option><option>M15</option><option>H1</option><option>H4</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <label for="balance">موجودی حساب <input type="number" id="balance" step="any" value="5000"></label>
+          <label for="riskpct">ریسک این معامله (٪) <input type="number" id="riskpct" step="0.1" value="1"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>ستاپ و بازار</legend>
+        <label for="setup">ستاپ و دلیل ورود
+          <textarea id="setup">شکست سقف رنج آسیا در شروع لندن، منتظر ریتست و کندل تایید. نقدینگی بالای سقف دیروز جمع شده.</textarea>
+        </label>
+        <label for="liq">نقدینگی و نواحی مهم (اختیاری)
+          <textarea id="liq">سقف دیروز 2658، کف آسیا 2641، ناحیه عرضه H1 حدود 2672.</textarea>
+        </label>
+        <label for="news">خبر و رویداد امروز (اختیاری)
+          <input type="text" id="news" value="ساعت 15:30 به وقت بغداد داده‌ی اشتغال آمریکا">
+        </label>
+        <label for="chart">تصویر چارت (اختیاری)
+          <input type="file" id="chart" accept="image/png,image/jpeg,image/webp,image/gif">
+        </label>
+        <img class="preview" id="preview" alt="پیش‌نمایش چارت">
+        <label for="candles">کندل‌ها، فایل CSV خروجی MT5 (اختیاری)
+          <input type="file" id="candles" accept=".csv,.txt,text/csv,text/plain">
+        </label>
+        <p class="note" id="cnote" hidden></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>وضعیت خودت</legend>
+        <div class="row">
+          <label for="sleep">خواب دیشب (ساعت) <input type="number" id="sleep" min="0" max="14" step="0.5" value="6"></label>
+          <label for="losses">ضرر پشت‌سرهم امروز <input type="number" id="losses" min="0" max="20" value="1"></label>
+        </div>
+        <label for="mood">حال ذهنی الان
+          <input type="range" id="mood" min="1" max="5" value="4">
+          <span class="range-out"><span>خسته و پریشان</span><span id="moodv">4</span><span>آرام و متمرکز</span></span>
+        </label>
+        <div class="checks">
+          <label class="check" for="f1"><input type="checkbox" id="f1"> می‌خواهم ضرر قبلی را جبران کنم</label>
+          <label class="check" for="f2"><input type="checkbox" id="f2"> می‌ترسم فرصت از دستم برود (FOMO)</label>
+          <label class="check" for="f3"><input type="checkbox" id="f3"> این معامله جزو پلنم نیست</label>
+          <label class="check" for="f4"><input type="checkbox" id="f4"> عصبانی، مضطرب یا بی‌حوصله‌ام</label>
+        </div>
+        <label for="pnote">چیز دیگری که باید بدانند (اختیاری)
+          <textarea id="pnote"></textarea>
+        </label>
+      </fieldset>
+    </form>
+      </details>
+    </section>
+
+  <footer>ابزار کمک‌تصمیم است، نه توصیه مالی. عامل‌ها فقط روی اطلاعات پرونده و داده کندل کار می‌کنند.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var AGENTS = [
+    { id: "psych", name: "روانشناس", role: "آمادگی ذهنی و احساسی" },
+    { id: "market", name: "ناظر بازار", role: "سشن، خبر و فضای کلی" },
+    { id: "setup", name: "تحلیلگر ستاپ", role: "ساختار و نقدینگی" },
+    { id: "risk", name: "مدیر ریسک", role: "حجم ریسک و نسبت ریسک به ریوارد" },
+    { id: "bull", name: "محقق صعودی", role: "قوی‌ترین دلیل‌های خرید" },
+    { id: "bear", name: "محقق نزولی", role: "قوی‌ترین دلیل‌های فروش" }
+  ];
+  var LABEL = { idle: "منتظر پرونده", running: "در حال بررسی", ok: "تایید", warn: "با احتیاط", block: "رد", error: "خطا", skipped: "کنار گذاشته شد" };
+  function setStatus(t) { $("status").textContent = t; var fs = document.querySelector(".fab .stat"); if (fs) fs.textContent = t; }
+  function overlayStamp(t, s) { var o = document.querySelector(".vstamp"); if (!o) return; o.textContent = t; o.dataset.s = s; o.hidden = !t; }
+  var sample = null, imgCaps = false, ctl = null, lastCtx = { f: null, reports: {}, verdict: null };
+
+  /* ---------- sessions ---------- */
+  function renderSessions() {
+    var h = new Date().getUTCHours() + new Date().getUTCMinutes() / 60;
+    var S = [["سیدنی", 21, 6], ["توکیو", 0, 9], ["لندن", 8, 17], ["نیویورک", 13, 22]];
+    var box = $("sessions"); box.textContent = "";
+    var active = [];
+    S.forEach(function (s) {
+      var on = s[1] < s[2] ? (h >= s[1] && h < s[2]) : (h >= s[1] || h < s[2]);
+      if (on) active.push(s[0]);
+      var c = document.createElement("span"); c.className = "chip" + (on ? " on" : ""); c.textContent = s[0]; box.appendChild(c);
+    });
+    return active;
+  }
+  var activeSessions = renderSessions();
+
+  /* ---------- seats ---------- */
+  function buildSeats() {
+    var box = $("seats");
+    AGENTS.forEach(function (a) {
+      var s = document.createElement("article"); s.className = "seat"; s.id = "seat-" + a.id; s.dataset.s = "idle";
+      s.innerHTML = '<div class="seat-head"><div><h3></h3><p></p></div><span class="lamp"><i></i><span class="lt"></span></span></div><p class="headline muted"></p><div class="score" hidden><b></b></div><ul></ul>';
+      s.querySelector("h3").textContent = a.name;
+      s.querySelector(".seat-head p").textContent = a.role;
+      box.appendChild(s);
+      setSeat(a.id, { status: "idle" });
+    });
+  }
+  function setSeat(id, d) {
+    setRobot(id, d.status === "skipped" ? "idle" : d.status);
+    var s = $("seat-" + id); s.dataset.s = d.status === "skipped" ? "idle" : d.status;
+    s.querySelector(".lt").textContent = LABEL[d.status] || "";
+    var hl = s.querySelector(".headline");
+    hl.textContent = d.headline || (d.status === "idle" ? "منتظر پرونده." : d.status === "running" ? "در حال بررسی..." : "");
+    hl.className = "headline" + (d.headline ? "" : " muted");
+    var ul = s.querySelector("ul"); ul.textContent = "";
+    (d.points || []).forEach(function (p) { var li = document.createElement("li"); li.textContent = p; ul.appendChild(li); });
+    var sc = s.querySelector(".score");
+    if (typeof d.score === "number") { sc.hidden = false; sc.firstChild.style.width = d.score + "%"; } else { sc.hidden = true; }
+  }
+
+  /* ---------- form ---------- */
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; }
+  function read() {
+    return {
+      symbol: $("symbol").value.trim() || "؟", dir: $("dir").value, tf: $("tf").value,
+      entry: num("entry"), sl: num("sl"), tp: num("tp"), balance: num("balance"), riskpct: num("riskpct"),
+      setup: $("setup").value.trim(), liq: $("liq").value.trim(), news: $("news").value.trim(),
+      sleep: num("sleep"), losses: num("losses"), mood: parseInt($("mood").value, 10),
+      flags: [["f1", "می‌خواهد ضرر قبلی را جبران کند"], ["f2", "می‌ترسد فرصت از دستش برود (FOMO)"], ["f3", "این معامله جزو پلنش نیست"], ["f4", "عصبانی، مضطرب یا بی‌حوصله است"]]
+        .filter(function (f) { return $(f[0]).checked; }).map(function (f) { return f[1]; }),
+      pnote: $("pnote").value.trim()
+    };
+  }
+  function fmt(n, d) { return isFinite(n) ? n.toFixed(d == null ? 2 : d) : "؟"; }
+
+  /* ---------- risk agent (computed in code) ---------- */
+  function riskAgent(f) {
+    var pts = [], status = "ok";
+    function bump(s) { if (s === "block") status = "block"; else if (s === "warn" && status === "ok") status = "warn"; }
+    if (![f.entry, f.sl, f.tp, f.balance, f.riskpct].every(isFinite)) {
+      return { status: "block", headline: "عددهای پرونده کامل نیست.", points: ["ورود، حد ضرر، حد سود، موجودی و درصد ریسک باید پر باشند."], rr: NaN };
+    }
+    var long = f.dir === "buy";
+    var okOrder = long ? (f.sl < f.entry && f.tp > f.entry) : (f.sl > f.entry && f.tp < f.entry);
+    if (!okOrder) {
+      return { status: "block", headline: "جای حد ضرر و حد سود با جهت معامله نمی‌خواند.", points: [long ? "در خرید، حد ضرر باید زیر ورود و حد سود بالای ورود باشد." : "در فروش، حد ضرر باید بالای ورود و حد سود زیر ورود باشد."], rr: NaN };
+    }
+    var risk = Math.abs(f.entry - f.sl), reward = Math.abs(f.tp - f.entry), rr = reward / risk;
+    var money = f.balance * f.riskpct / 100;
+    pts.push("ریسک پولی: " + fmt(money) + " (" + fmt(f.riskpct, 1) + "٪ از موجودی)");
+    pts.push("فاصله حد ضرر " + fmt(risk) + " و فاصله حد سود " + fmt(reward) + " واحد قیمت");
+    var head;
+    if (rr < 1) { bump("block"); head = "نسبت ریسک به ریوارد 1:" + fmt(rr) + " است، زیر یک."; }
+    else if (rr < 2) { bump("warn"); head = "نسبت ریسک به ریوارد 1:" + fmt(rr) + " است، پایین‌تر از 1:2."; }
+    else { head = "نسبت ریسک به ریوارد 1:" + fmt(rr) + " قابل قبول است."; }
+    if (f.riskpct > 2) { bump("block"); pts.push("ریسک بالای ۲٪ مجاز نیست."); }
+    else if (f.riskpct > 1) { bump("warn"); pts.push("ریسک بالای ۱٪ است، فقط با ستاپ قوی."); }
+    if (f.losses >= 3) { bump("warn"); pts.push("بعد از " + f.losses + " ضرر پشت‌سرهم بهتر است حجم نصف شود."); }
+    return { status: status, headline: head, points: pts, rr: rr, score: Math.max(0, Math.min(100, Math.round(rr / 3 * 100))) };
+  }
+
+  /* ---------- prompts ---------- */
+  var PREFACE = "تو یکی از اعضای یک اتاق ترید هستی. فقط فارسی بنویس و کوتاه و مشخص باش. فقط از اطلاعاتی که در پرونده آمده استفاده کن. به قیمت زنده و خبر لحظه‌ای دسترسی نداری و چیزی از خودت نساز. اگر اطلاعات کافی نیست، همین را بگو و status را warn بگذار. معنی status: ok یعنی از نظر حوزه تو مشکلی نیست، warn یعنی با احتیاط یا شرط، block یعنی نباید وارد شود. ";
+  var SHAPE = ' فقط یک JSON برگردان با این شکل: {"status":"ok|warn|block","score":عدد ۰ تا ۱۰۰,"headline":"یک جمله","points":["حداکثر ۴ نکته کوتاه"]}.';
+  function tradeBlock(f) {
+    return "نماد: " + f.symbol + " | جهت: " + (f.dir === "buy" ? "خرید" : "فروش") + " | تایم‌فریم: " + f.tf +
+      "\nورود: " + f.entry + " | حد ضرر: " + f.sl + " | حد سود: " + f.tp;
+  }
+  function psychPrompt(f) {
+    return PREFACE + "نقش تو: روانشناس ترید. تصمیم بگیر معامله‌گر از نظر ذهنی و احساسی آماده ورود هست یا نه. به خواب، ضررهای پشت‌سرهم، حال ذهنی و نشانه‌های انتقام‌جویی، FOMO و خارج از پلن بودن دقت کن. اگر چند نشانه خطرناک با هم هست، block بده." + SHAPE +
+      "\n\nپرونده:\nخواب دیشب: " + f.sleep + " ساعت\nضرر پشت‌سرهم امروز: " + f.losses + "\nحال ذهنی از ۱ تا ۵: " + f.mood +
+      "\nنشانه‌ها: " + (f.flags.length ? f.flags.join("؛ ") : "هیچ‌کدام") + "\nتوضیح خودش: " + (f.pnote || "ندارد") + "\nنتایج اخیر معامله‌گر:\n" + jsum();
+  }
+  function marketPrompt(f, hasImg) {
+    return PREFACE + "نقش تو: ناظر بازار. بر اساس سشن‌های فعال، نزدیکی به خبر و فضای بازار که در پرونده آمده، بگو الان زمان مناسبی برای این نماد هست یا نه." + (hasImg ? " تصویر چارت هم پیوست است؛ فقط چیزی را بگو که در تصویر دیده می‌شود." : "") + SHAPE +
+      "\n\nپرونده:\n" + tradeBlock(f) + "\nسشن‌های فعال الان (تقریبی، UTC): " + (activeSessions.join("، ") || "هیچ سشن اصلی") +
+      "\nخبر و رویداد امروز: " + (f.news || "چیزی نوشته نشده");
+  }
+  function setupPrompt(f, hasImg) {
+    var real = !cs.sample && cs.candles.length >= 20, data = "";
+    if (real) {
+      var c = cs.candles, last = c[c.length - 1];
+      data = "\n\nداده کندل واقعی (خروجی خود کاربر از متاتریدر، نه قیمت زنده؛ آخرین کندل: " + (isFinite(last.t) ? new Date(last.t).toISOString() : "نامشخص") + "، قیمت بسته‌شدن آن: " + fp(last.c) + "):\nسطوح نقدینگی که برنامه از روی کندل‌ها محاسبه کرده:\n" +
+        (cs.levels.length ? cs.levels.map(levelText).join("\n") : "سطحی پیدا نشد") +
+        "\nآخرین ۴۰ کندل به صورت O H L C:\n" + c.slice(-40).map(function (x) { return [x.o, x.h, x.l, x.c].map(fp).join(" "); }).join("\n");
+    }
+    var task = real
+      ? " نقدینگی بازار را از روی داده کندل خودت شناسایی کن: سقف و کف‌های برابر، سقف و کف دیروز، سوینگ‌های دست‌نخورده و جمع‌شدن نقدینگی (sweep) اخیر. بعد بگو ورود پرونده با این نقدینگی و ساختار می‌خواند یا نه و خودت یک نقطه ورود، حد ضرر و حد سود مشخص بر اساس همین داده پیشنهاد بده. فقط به قیمت‌های داخل داده اشاره کن."
+      : " بررسی کن دلیل ورود با ساختار بازار می‌خواند و ورود و حد ضرر جای منطقی دارند یا نه. داده کندل نداری، پس نقطه ورود پیشنهاد نده و بگو که برای پیدا کردن نقدینگی داده لازم است.";
+    var SHAPE2 = ' فقط یک JSON برگردان با این شکل: {"status":"ok|warn|block","score":عدد ۰ تا ۱۰۰,"headline":"یک جمله","points":["حداکثر ۴ نکته کوتاه"],"entry":"پیشنهاد ورود، حد ضرر و حد سود با قیمت، یا رشته خالی اگر داده کافی نیست"}.';
+    return PREFACE + "نقش تو: تحلیلگر ستاپ و نقدینگی." + task + (hasImg ? " تصویر چارت هم پیوست است؛ اگر چیزی در تصویر خوانا نیست بگو." : "") + SHAPE2 +
+      "\n\nپرونده:\n" + tradeBlock(f) + "\nستاپ و دلیل ورود: " + (f.setup || "ننوشته") + "\nنقدینگی و نواحی مهم (نوشته کاربر): " + (f.liq || "ننوشته") + data;
+  }
+  function managerPrompt(f, reports) {
+    var txt = AGENTS.map(function (a) {
+      var r = reports[a.id]; if (!r) return a.name + ": گزارشی نیست";
+      return a.name + " [" + r.status + "]: " + (r.headline || "") + " | " + (r.points || []).join(" ؛ ");
+    }).join("\n");
+    return "تو مدیر یک اتاق ترید هستی و تصمیم نهایی با توست. فقط فارسی بنویس. فقط بر اساس گزارش اعضا تصمیم بگیر و چیزی از خودت نساز. قانون: اگر هر عضوی block داده، decision نمی‌تواند allow باشد. محقق صعودی و محقق نزولی با هم بحث کرده‌اند؛ اگر محقق مخالف جهت معامله قدرت استدلال بالای ۷۵ دارد، allow نده و شرط بگذار. allow یعنی همه چیز تایید است یا فقط هشدار کوچک دارد. wait یعنی باید شرط مشخصی پیش از ورود برقرار شود. deny یعنی این معامله را نگیر. فقط یک JSON برگردان: " +
+      '{"decision":"allow|wait|deny","headline":"یک جمله","reasons":["حداکثر ۴ دلیل"],"conditions":["شرط‌های ورود، فقط اگر wait یا allow با احتیاط است"]}.' +
+      "\n\nپرونده:\n" + tradeBlock(f) + "\n\nگزارش اعضا:\n" + txt + "\n\nنتایج اخیر معامله‌گر:\n" + jsum();
+  }
+
+  /* ---------- journal and researchers ---------- */
+  function jload() { try { return JSON.parse(localStorage.getItem("room_journal") || "[]"); } catch (e) { return []; } }
+  function jsave(a) { try { localStorage.setItem("room_journal", JSON.stringify(a.slice(-40))); } catch (e) {} }
+  function jadd(e) { var a = jload(); a.push(e); jsave(a); }
+  function jsum() {
+    var a = jload().slice(-8); if (!a.length) return "ندارد";
+    var w = 0, l = 0, R = { win: "سود", loss: "ضرر", skip: "نگرفته" };
+    var lines = a.map(function (x) { if (x.result === "win") w++; if (x.result === "loss") l++; return x.symbol + " " + (x.dir === "buy" ? "خرید" : "فروش") + " | تصمیم اتاق: " + DEC[x.decision] + " | نتیجه: " + (R[x.result] || "ثبت نشده"); });
+    return lines.join("\n") + "\nجمع ثبت‌شده: " + w + " سود و " + l + " ضرر";
+  }
+  function researcherPrompt(side, f, reports) {
+    var bull = side === "bull", ctx = Object.keys(reports).map(function (k) { var r = reports[k]; return NAMES[k] + " [" + r.status + "]: " + (r.headline || "") + " | " + (r.points || []).join(" ؛ "); }).join("\n");
+    return PREFACE + "نقش تو " + (bull ? "محقق صعودی" : "محقق نزولی") + " است و با یک محقق " + (bull ? "نزولی" : "صعودی") + " بحث می‌کنی. قوی‌ترین دلیل‌های موجود در پرونده و گزارش‌ها را برای " + (bull ? "خرید" : "فروش") + " بیاور و ضعیف‌ترین نقطه‌ی حریف را هم بگو. اگر دلیل محکمی نیست، صادقانه strength را پایین بگذار." +
+      ' فقط یک JSON برگردان: {"strength":عدد ۰ تا ۱۰۰ برای قدرت استدلال,"headline":"یک جمله","points":["حداکثر ۴ نکته"]}.' +
+      "\n\nپرونده:\n" + tradeBlock(f) + "\n\nگزارش‌ها:\n" + ctx;
+  }
+  function normR(r, side, f) {
+    r = r && typeof r === "object" ? r : {};
+    var s = typeof r.strength === "number" ? Math.max(0, Math.min(100, Math.round(r.strength))) : 50;
+    var supports = (side === "bull") === (f.dir === "buy");
+    var st = supports ? (s >= 60 ? "ok" : "warn") : (s >= 75 ? "warn" : "ok");
+    return { status: st, score: s, headline: "(قدرت " + s + ") " + String(r.headline || ""), points: (Array.isArray(r.points) ? r.points : []).slice(0, 4).map(String) };
+  }
+
+  /* ---------- calls ---------- */
+  function norm(r) {
+    r = r && typeof r === "object" ? r : {};
+    var st = ["ok", "warn", "block"].indexOf(r.status) >= 0 ? r.status : "warn";
+    var sc = typeof r.score === "number" ? Math.max(0, Math.min(100, Math.round(r.score))) : undefined;
+    var pts = (Array.isArray(r.points) ? r.points : []).slice(0, 5).map(String);
+    if (r.entry && String(r.entry).trim()) pts.push("پیشنهاد ورود: " + String(r.entry));
+    return { status: st, score: sc, headline: String(r.headline || ""), points: pts };
+  }
+  function ask(prompt, opts) {
+    var o = Object.assign({ signal: ctl.signal }, opts || {});
+    return sample.json(prompt, o).then(norm);
+  }
+  function errCopy(e) {
+    var c = e && e.code;
+    if (c === "cancelled") return "";
+    if (c === "not_granted") return "کلید Claude API وارد نشده یا درست نیست. از بخش «کلید Claude API» بالای صفحه واردش کن.";
+    if (c === "rate_limited") return "تعداد درخواست‌ها زیاد شد یا سقف استفاده‌ات پر شده. کمی بعد دوباره امتحان کن.";
+    if (c === "session_expired") return "نشست تمام شده است. دوباره وارد شو.";
+    if (c === "image_rejected") return "تصویر چارت قابل استفاده نیست. تصویر دیگری انتخاب کن.";
+    if (c === "refused") return "این درخواست پذیرفته نشد. متن پرونده را عوض کن.";
+    return "ارتباط با عامل قطع شد" + (e && (e.code || e.message) ? " (" + [e.code, e.message].filter(Boolean).join(": ") + ")" : "") + ". دوباره امتحان کن.";
+  }
+  function banner(t) { var b = $("banner"); b.textContent = t || ""; b.classList.toggle("on", !!t); setStatus(t || ""); }
+
+  /* ---------- verdict ---------- */
+  var DEC = { allow: "اجازه ورود", wait: "صبر کن", deny: "ممنوع" };
+  function showVerdict(v, fromAgents) {
+    lastCtx.verdict = v;
+    var box = $("verdict"); box.dataset.s = v.decision;
+    setRobot("mgr", { allow: "ok", wait: "warn", deny: "block" }[v.decision]);
+    $("stamp").textContent = DEC[v.decision]; overlayStamp(DEC[v.decision], v.decision);
+    var hd = $("vhead"); hd.textContent = v.headline || ""; hd.className = ""; hd.style.margin = "0";
+    var vb = $("vbody"); vb.textContent = "";
+    function list(title, arr) {
+      if (!arr || !arr.length) return;
+      var h = document.createElement("h3"); h.textContent = title; vb.appendChild(h);
+      var ul = document.createElement("ul");
+      arr.forEach(function (x) { var li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+      vb.appendChild(ul);
+    }
+    list("دلیل‌ها", v.reasons); list("شرط‌های ورود", v.conditions);
+    if (lastCtx.f) {
+      var jt = Date.now(); jadd({ t: jt, symbol: lastCtx.f.symbol, dir: lastCtx.f.dir, decision: v.decision, result: null });
+      var row = document.createElement("div"); row.className = "vlog"; var lab = document.createElement("span"); lab.textContent = "بعد از معامله نتیجه را ثبت کن:"; row.appendChild(lab);
+      [["win", "سود شد"], ["loss", "ضرر شد"], ["skip", "نگرفتم"]].forEach(function (o) {
+        var bt = document.createElement("button"); bt.type = "button"; bt.textContent = o[1];
+        bt.addEventListener("click", function () { var a = jload(); a.forEach(function (x) { if (x.t === jt) x.result = o[0]; }); jsave(a); row.textContent = "ثبت شد: " + o[1] + ". اتاق در بررسی‌های بعدی این را در نظر می‌گیرد."; });
+        row.appendChild(bt);
+      });
+      vb.appendChild(row);
+    }
+  }
+  function resetVerdict() {
+    var box = $("verdict"); box.dataset.s = "idle"; setRobot("mgr", "idle"); $("stamp").textContent = "در حال بررسی..."; overlayStamp("در حال بررسی...", "idle");
+    $("vhead").textContent = "اعضای اتاق یکی‌یکی نظر می‌دهند."; $("vhead").className = "muted"; $("vbody").textContent = "";
+  }
+
+  /* ---------- run ---------- */
+  function setBusy(b) { $("go").disabled = b; $("stop").hidden = !b; }
+  async function run() {
+    if (!sample) { banner("این صفحه فقط داخل Claude کار می‌کند."); return; }
+    banner(""); setStatus("اعضای اتاق دارن بررسی می‌کنن...");
+    var f = read(), reports = {};
+    var file = $("chart").files && $("chart").files[0];
+    var imgs = file && imgCaps ? { images: file } : {};
+    var hasImg = !!imgs.images;
+    ctl = new AbortController(); setBusy(true); resetVerdict();
+    AGENTS.forEach(function (a) { setSeat(a.id, { status: "idle" }); });
+
+    var rk = riskAgent(f); reports.risk = rk; lastCtx = { f: f, reports: reports, verdict: null }; setSeat("risk", rk);
+    var calc = $("calc"); calc.textContent = "";
+    if (isFinite(rk.rr)) { var s = document.createElement("span"); s.textContent = "R:R = 1:" + fmt(rk.rr); calc.appendChild(s); }
+
+    try {
+      setSeat("psych", { status: "running" });
+      reports.psych = await ask(psychPrompt(f), { modelTier: "quick" });
+      setSeat("psych", reports.psych);
+
+      if (reports.psych.status === "block" || rk.status === "block") {
+        ["market", "setup", "bull", "bear"].forEach(function (id) { setSeat(id, { status: "skipped", headline: "چون اتاق پیش از این مرحله متوقف شد، بررسی نشد." }); });
+        var why = [];
+        if (reports.psych.status === "block") why.push("روانشناس: " + reports.psych.headline);
+        if (rk.status === "block") why.push("مدیر ریسک: " + rk.headline);
+        showVerdict({ decision: "deny", headline: "امروز این معامله را نگیر.", reasons: why, conditions: [] });
+        return;
+      }
+
+      setSeat("market", { status: "running" }); setSeat("setup", { status: "running" });
+      var errs = [];
+      var res = await Promise.all([
+        ask(marketPrompt(f, hasImg), Object.assign({ modelTier: "quick" }, imgs)).catch(function (e) { if (e && e.code === "cancelled") throw e; errs.push(e); return null; }),
+        ask(setupPrompt(f, hasImg), Object.assign({ modelTier: "default" }, imgs)).catch(function (e) { if (e && e.code === "cancelled") throw e; errs.push(e); return null; })
+      ]);
+      ["market", "setup"].forEach(function (id, i) {
+        if (res[i]) { reports[id] = res[i]; setSeat(id, res[i]); }
+        else setSeat(id, { status: "error", headline: "این عضو پاسخی نداد." });
+      });
+      if (errs.length) banner(errCopy(errs[0]));
+      if (!res[0] || !res[1]) {
+        showVerdict({ decision: "wait", headline: "همه اعضا نظر نداده‌اند.", reasons: ["تا نظر همه اعضا نرسد مدیر تصمیم نمی‌گیرد."], conditions: ["دوباره پرونده را بفرست."] });
+        return;
+      }
+
+      setSeat("bull", { status: "running" }); setSeat("bear", { status: "running" });
+      var rs = await Promise.all(["bull", "bear"].map(function (side) {
+        return sample.json(researcherPrompt(side, f, reports), { signal: ctl.signal, modelTier: "default" }).then(function (r) { return normR(r, side, f); })
+          .catch(function (e) { if (e && e.code === "cancelled") throw e; return null; });
+      }));
+      ["bull", "bear"].forEach(function (id, i) {
+        if (rs[i]) { reports[id] = rs[i]; setSeat(id, rs[i]); } else setSeat(id, { status: "error", headline: "این عضو پاسخی نداد." });
+      });
+      setRobot("mgr", "running");
+      var v = await sample.json(managerPrompt(f, reports), { signal: ctl.signal, modelTier: "default" });
+      var dec = ["allow", "wait", "deny"].indexOf(v && v.decision) >= 0 ? v.decision : "wait";
+      var anyBlock = AGENTS.some(function (a) { return reports[a.id] && reports[a.id].status === "block"; });
+      if (anyBlock && dec === "allow") dec = "wait";
+      showVerdict({
+        decision: dec, headline: String((v && v.headline) || ""),
+        reasons: (Array.isArray(v && v.reasons) ? v.reasons : []).slice(0, 5).map(String),
+        conditions: (Array.isArray(v && v.conditions) ? v.conditions : []).slice(0, 5).map(String)
+      });
+    } catch (e) {
+      AGENTS.forEach(function (a) { if ($("seat-" + a.id).dataset.s === "running") setSeat(a.id, { status: "error", headline: "متوقف شد." }); });
+      $("verdict").dataset.s = "idle"; setRobot("mgr", "idle"); $("stamp").textContent = "متوقف شد";
+      $("vhead").textContent = "پرونده کامل بررسی نشد."; $("vhead").className = "muted";
+      banner(errCopy(e));
+    } finally {
+      setBusy(false); ctl = null; setStatus($("banner").classList.contains("on") ? $("banner").textContent : "");
+    }
+  }
+
+  /* ---------- candles and liquidity ---------- */
+  var cs = { candles: [], sample: true, levels: [] };
+  var KIND = { PDH: "سقف دیروز", PDL: "کف دیروز", EQH: "سقف‌های برابر", EQL: "کف‌های برابر", SH: "سقف سوینگ", SL: "کف سوینگ" };
+  function toTime(str) {
+    var s = String(str).replace(/[.\/]/g, "-").replace(" ", "T");
+    if (!/T/.test(s)) s += "T00:00:00";
+    if (!/Z$|[+-]\d\d:?\d\d$/.test(s)) s += "Z";
+    return Date.parse(s);
+  }
+  function parseCsv(text) {
+    var out = [];
+    text.split(/\r?\n/).forEach(function (l) {
+      if (!l.trim()) return;
+      var p = l.split(/\t|;|,/).map(function (x) { return x.trim(); });
+      if (p.length < 5) return;
+      var i = 1, t;
+      if (/^\d{4}[.\-\/]\d{2}[.\-\/]\d{2}$/.test(p[0]) && /:/.test(p[1] || "")) { t = toTime(p[0] + " " + p[1]); i = 2; }
+      else { t = toTime(p[0]); }
+      var o = parseFloat(p[i]), h = parseFloat(p[i + 1]), lo = parseFloat(p[i + 2]), c = parseFloat(p[i + 3]);
+      if (![o, h, lo, c].every(isFinite) || h < lo) return;
+      out.push({ t: t, o: o, h: h, l: lo, c: c });
+    });
+    return out.slice(-2000);
+  }
+  function sampleCandles() {
+    var s = 7, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    var out = [], p = 2650, t0 = Date.UTC(2026, 11, 10, 0, 0, 0);
+    for (var i = 0; i < 576; i++) {
+      var o = p, c = o + (r() - 0.5) * 3.2 + Math.sin(i / 22) * 0.35;
+      out.push({ t: t0 + i * 300000, o: o, h: Math.max(o, c) + r() * 1.6, l: Math.min(o, c) - r() * 1.6, c: c });
+      p = c;
+    }
+    return out;
+  }
+  function findLevels(c) {
+    if (c.length < 20) return [];
+    var n = 3, sh = [], sl = [], i, j, k;
+    for (i = n; i < c.length - n; i++) {
+      var hi = true, lo = true;
+      for (j = 1; j <= n; j++) {
+        if (c[i].h <= c[i - j].h || c[i].h <= c[i + j].h) hi = false;
+        if (c[i].l >= c[i - j].l || c[i].l >= c[i + j].l) lo = false;
+      }
+      if (hi) sh.push({ i: i, p: c[i].h }); if (lo) sl.push({ i: i, p: c[i].l });
+    }
+    var rng = 0, w = c.slice(-14); w.forEach(function (x) { rng += x.h - x.l; }); var tol = rng / w.length * 0.25;
+    function swept(idx, price, isHigh) {
+      for (k = idx + 1; k < c.length; k++) { if (isHigh ? c[k].h > price : c[k].l < price) return true; }
+      return false;
+    }
+    var out = [];
+    function side(items, isHigh) {
+      items = items.slice().sort(function (a, b) { return a.p - b.p; });
+      var used = {}, g = [];
+      items.forEach(function (it) {
+        var last = g[g.length - 1];
+        if (last && Math.abs(it.p - last[last.length - 1].p) <= tol) last.push(it); else g.push([it]);
+      });
+      g.forEach(function (grp) {
+        if (grp.length >= 2) {
+          var price = grp.reduce(function (m, x) { return isHigh ? Math.max(m, x.p) : Math.min(m, x.p); }, isHigh ? -Infinity : Infinity);
+          var li = Math.max.apply(null, grp.map(function (x) { return x.i; }));
+          out.push({ kind: isHigh ? "EQH" : "EQL", price: price, touches: grp.length, swept: swept(li, price, isHigh), i: li });
+          grp.forEach(function (x) { used[x.i] = 1; });
+        }
+      });
+      items.filter(function (x) { return !used[x.i] && !swept(x.i, x.p, isHigh); })
+        .sort(function (a, b) { return b.i - a.i; }).slice(0, 3)
+        .forEach(function (x) { out.push({ kind: isHigh ? "SH" : "SL", price: x.p, touches: 1, swept: false, i: x.i }); });
+    }
+    side(sh, true); side(sl, false);
+    var tl = c[c.length - 1].t;
+    if (isFinite(tl)) {
+      var D = 86400000, today = Math.floor(tl / D), days = {};
+      c.forEach(function (x, idx) { var d = Math.floor(x.t / D); if (isFinite(d) && d < today) { (days[d] = days[d] || []).push(idx); } });
+      var keys = Object.keys(days).map(Number).sort(function (a, b) { return a - b; });
+      if (keys.length) {
+        var idxs = days[keys[keys.length - 1]], pdh = -Infinity, pdl = Infinity, last = idxs[idxs.length - 1];
+        idxs.forEach(function (q) { pdh = Math.max(pdh, c[q].h); pdl = Math.min(pdl, c[q].l); });
+        out.push({ kind: "PDH", price: pdh, touches: 1, swept: swept(last, pdh, true), i: last });
+        out.push({ kind: "PDL", price: pdl, touches: 1, swept: swept(last, pdl, false), i: last });
+      }
+    }
+    var px = c[c.length - 1].c;
+    return out.sort(function (a, b) { return (a.swept - b.swept) || (Math.abs(a.price - px) - Math.abs(b.price - px)); }).slice(0, 8)
+      .sort(function (a, b) { return b.price - a.price; });
+  }
+  function fp(x) { return parseFloat(x.toFixed(5)); }
+  function levelText(l) {
+    return KIND[l.kind] + " " + fp(l.price) + (l.touches > 1 ? " (" + l.touches + " برخورد)" : "") + (l.swept ? " - قبلاً جمع شده" : " - هنوز دست‌نخورده");
+  }
+  function setCandles(arr, sample) {
+    cs.candles = arr; cs.sample = sample; cs.levels = findLevels(arr);
+    drawChart();
+    $("lvlt").textContent = sample ? "نقدینگی روی چارت نمونه" : "نقدینگی پیدا شده در چارت";
+    var ul = $("lvls"); ul.textContent = "";
+    if (!cs.levels.length) { var e = document.createElement("li"); e.textContent = "سطحی پیدا نشد."; ul.appendChild(e); }
+    cs.levels.slice().sort(function (a, b) { return b.price - a.price; }).forEach(function (l) {
+      var li = document.createElement("li"); if (l.swept) li.className = "sw"; li.textContent = levelText(l); ul.appendChild(li);
+    });
+  }
+
+  /* ---------- scene (3D, neon sci-fi room) ---------- */
+  var NAMES = { psych: "روانشناس", market: "ناظر بازار", setup: "تحلیلگر ستاپ", risk: "مدیر ریسک", mgr: "مدیر اتاق", bull: "محقق صعودی", bear: "محقق نزولی" };
+  var ROLE = { psych: 0xA78BFA, market: 0x38D5FF, setup: 0xFFB938, risk: 0xFF4D8D, mgr: 0xFFD76A, bull: 0x39FF9A, bear: 0xFF6B6B };
+  var POS = { psych: [-4.5, 0, 0, 1], market: [-1.5, 0, 0, 1], setup: [1.5, 0, 0, 1], risk: [4.5, 0, 0, 1], mgr: [0, 0, 3.8, 1.15], bull: [-4.8, 0, 3.8, 1, -Math.PI / 2], bear: [4.8, 0, 3.8, 1, Math.PI / 2] };
+  var STC = { idle: "#7C8CA3", running: "#38D5FF", ok: "#39FF9A", warn: "#FFB938", block: "#FF4D6A", error: "#FF4D6A" };
+  var bots = {}, W = null, reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function stColor(st) { return STC[st] || STC.idle; }
+
+  /* TV chart canvas */
+  var tvCan = document.createElement("canvas"); tvCan.width = 1280; tvCan.height = 672;
+  var tctx = tvCan.getContext("2d"), tvTex = null;
+  function drawChart() {
+    var g = tctx, f = read(), vis = cs.candles.slice(-80);
+    g.setLineDash([]); g.fillStyle = "#0E1419"; g.fillRect(0, 0, 1280, 672);
+    g.font = "22px Vazirmatn, Tahoma, sans-serif"; g.textBaseline = "middle";
+    if (vis.length) {
+      var lo = Infinity, hi = -Infinity;
+      vis.forEach(function (x) { lo = Math.min(lo, x.l); hi = Math.max(hi, x.h); });
+      var trade = [["#C9D6DF", f.entry, "ورود"], ["#E8685E", f.sl, "SL"], ["#3DBE86", f.tp, "TP"]].filter(function (t) { return isFinite(t[1]); });
+      trade.forEach(function (t) { lo = Math.min(lo, t[1]); hi = Math.max(hi, t[1]); });
+      var pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+      var X0 = 40, W = 990, Y0 = 56, H = 520, step = W / vis.length;
+      var y = function (p) { return Y0 + (hi - p) / (hi - lo) * H; };
+      var lines = [];
+      cs.levels.forEach(function (l) { lines.push([l.kind === "PDH" || l.kind === "PDL" ? "#6CC4D8" : (l.kind[0] === "E" ? "#E3A650" : "#6F8393"), l.price, l.kind, l.swept]); });
+      trade.forEach(function (t) { lines.push([t[0], t[1], t[2], false]); });
+      lines.sort(function (a, b) { return b[1] - a[1]; });
+      var lastY = -99;
+      lines.forEach(function (d) {
+        if (d[1] < lo || d[1] > hi) return;
+        g.globalAlpha = d[3] ? 0.45 : 1; g.strokeStyle = d[0]; g.lineWidth = 2; g.setLineDash([12, 8]);
+        g.beginPath(); g.moveTo(X0, y(d[1])); g.lineTo(X0 + W, y(d[1])); g.stroke(); g.setLineDash([]);
+        if (Math.abs(y(d[1]) - lastY) >= 26) { lastY = y(d[1]); g.fillStyle = d[0]; g.textAlign = "left"; g.fillText(d[2] + " " + fp(d[1]), X0 + W + 12, y(d[1])); }
+        g.globalAlpha = 1;
+      });
+      vis.forEach(function (x, i) {
+        var cx = X0 + step * i + step / 2, col = x.c >= x.o ? "#3DBE86" : "#E8685E", bw = Math.max(step * 0.64, 3);
+        g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(cx, y(x.h)); g.lineTo(cx, y(x.l)); g.stroke();
+        g.fillRect(cx - bw / 2, y(Math.max(x.o, x.c)), bw, Math.max(Math.abs(y(x.o) - y(x.c)), 2));
+      });
+    }
+    g.fillStyle = "#6F8393"; g.textAlign = "left";
+    g.fillText(f.symbol + " " + f.tf + (cs.sample ? "  -  نمونه" : ""), 40, 28);
+    if (tvTex) tvTex.needsUpdate = true;
+  }
+
+  /* 3D helpers */
+  function M(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.35, metalness: 0.4 }, o || {})); }
+  function GL(c) { return new THREE.MeshBasicMaterial({ color: c }); }
+  function box(p, w, h, d, m, x, y, z) { var s = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); s.position.set(x, y, z); p.add(s); return s; }
+  function ball(p, r, m, x, y, z, sx, sy, sz) { var s = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), m); s.position.set(x, y, z); s.scale.set(sx || 1, sy || 1, sz || 1); p.add(s); return s; }
+  function cyl(p, rt, rb, h, m, x, y, z, seg) { var s = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 20), m); s.position.set(x, y, z); p.add(s); return s; }
+  function ring(p, r, t, m, x, y, z, rx, ry, rz) { var s = new THREE.Mesh(new THREE.TorusGeometry(r, t, 10, 40), m); s.position.set(x, y, z); s.rotation.set(rx || 0, ry || 0, rz || 0); p.add(s); return s; }
+  function limb(p, m, a, b, r) {
+    var A = new THREE.Vector3(a[0], a[1], a[2]), B = new THREE.Vector3(b[0], b[1], b[2]), d = B.clone().sub(A), len = d.length();
+    var s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), m);
+    s.position.copy(A.clone().add(B).multiplyScalar(0.5)); s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); p.add(s); return s;
+  }
+  function hex(n) { return "#" + ("000000" + n.toString(16)).slice(-6); }
+  function holoTexture(id) {
+    var c = document.createElement("canvas"); c.width = 320; c.height = 200; var g = c.getContext("2d"), col = hex(ROLE[id]), i;
+    g.fillStyle = "rgba(6,14,26,0.78)"; g.fillRect(0, 0, 320, 200);
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 3; g.strokeRect(6, 6, 308, 188);
+    g.globalAlpha = 0.25; for (i = 1; i < 6; i++) { g.beginPath(); g.moveTo(14, 20 + i * 28); g.lineTo(306, 20 + i * 28); g.lineWidth = 1; g.stroke(); } g.globalAlpha = 1; g.lineWidth = 4;
+    if (id === "psych") { g.beginPath(); for (i = 0; i <= 290; i += 5) { var y = 100 + Math.sin(i / 14) * 18 + (i % 70 < 10 ? -50 : 0) + (i % 70 > 20 && i % 70 < 30 ? 36 : 0); i ? g.lineTo(15 + i, y) : g.moveTo(15, y); } g.stroke(); }
+    else if (id === "market") { for (i = 0; i < 12; i++) { var h = 30 + ((i * 53) % 90); g.fillRect(24 + i * 24, 180 - h, 14, h); } }
+    else if (id === "setup") { for (i = 0; i < 14; i++) { var o = 100 + Math.sin(i * 0.7) * 30, h2 = 14 + (i * 37) % 30; g.fillRect(24 + i * 20, o - h2 / 2, 9, h2); g.fillRect(28 + i * 20, o - h2, 1.5, h2 * 2); } g.setLineDash([8, 6]); g.beginPath(); g.moveTo(14, 70); g.lineTo(306, 70); g.stroke(); }
+    else if (id === "risk") { g.beginPath(); g.arc(160, 150, 80, Math.PI, 2 * Math.PI); g.stroke(); g.beginPath(); g.moveTo(160, 150); g.lineTo(160 + 70 * Math.cos(-0.9), 150 + 70 * Math.sin(-0.9)); g.stroke(); }
+    else if (id === "bull") { g.beginPath(); g.moveTo(40, 160); g.lineTo(110, 112); g.lineTo(150, 136); g.lineTo(265, 48); g.stroke(); g.beginPath(); g.moveTo(278, 38); g.lineTo(240, 44); g.lineTo(268, 76); g.closePath(); g.fill(); }
+    else if (id === "bear") { g.beginPath(); g.moveTo(40, 40); g.lineTo(110, 88); g.lineTo(150, 64); g.lineTo(265, 152); g.stroke(); g.beginPath(); g.moveTo(278, 162); g.lineTo(240, 156); g.lineTo(268, 124); g.closePath(); g.fill(); }
+    else { g.beginPath(); g.moveTo(160, 30); g.lineTo(230, 55); g.lineTo(225, 120); g.quadraticCurveTo(160, 190, 160, 190); g.quadraticCurveTo(160, 190, 95, 120); g.lineTo(90, 55); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(128, 105); g.lineTo(153, 130); g.lineTo(198, 78); g.stroke(); }
+    var t = new THREE.CanvasTexture(c); return t;
+  }
+  function makeBot(id) {
+    var p = POS[id], G = new THREE.Group(); G.position.set(p[0], p[1], p[2]); G.scale.setScalar(p[3]); G.rotation.y = p[4] || 0; G.userData.botId = id;
+    var rc = ROLE[id], shell = M(0x4A66E0, { roughness: 0.25, metalness: 0.2 }), graph = M(0x1A212B, { roughness: 0.4, metalness: 0.7 }), black = M(0x05080D, { roughness: 0.08, metalness: 0.9 });
+    var glow = GL(rc), stM = GL(STC.idle), i;
+    // chair with neon trim
+    box(G, 1.0, 0.14, 0.95, graph, 0, 0.5, 0.08);
+    var back = box(G, 0.95, 1.25, 0.12, graph, 0, 1.2, 0.64); back.rotation.x = 0.1;
+    box(G, 0.55, 0.3, 0.12, graph, 0, 2.0, 0.72).rotation.x = 0.1;
+    [-1, 1].forEach(function (sx) { box(G, 0.04, 1.25, 0.15, glow, sx * 0.49, 1.2, 0.65).rotation.x = 0.1; });
+    box(G, 0.95, 0.04, 0.15, glow, 0, 1.83, 0.7).rotation.x = 0.1;
+    cyl(G, 0.07, 0.07, 0.4, graph, 0, 0.28, 0.1, 12);
+    for (i = 0; i < 5; i++) { var a = i * Math.PI * 2 / 5, leg = box(G, 0.08, 0.06, 0.55, graph, Math.sin(a) * 0.28, 0.08, 0.1 + Math.cos(a) * 0.28); leg.rotation.y = a; }
+    var fr = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.12, 56), new THREE.MeshBasicMaterial({ color: rc, transparent: true, opacity: 0.85, side: THREE.DoubleSide })); fr.rotation.x = -Math.PI / 2; fr.position.set(0, 0.02, -0.3); G.add(fr);
+    // legs
+    [-1, 1].forEach(function (sx) {
+      limb(G, graph, [sx * 0.22, 0.68, 0.05], [sx * 0.22, 0.68, -0.6], 0.13);
+      ball(G, 0.14, graph, sx * 0.22, 0.68, -0.62); ring(G, 0.13, 0.025, glow, sx * 0.22, 0.68, -0.62, 0, Math.PI / 2, 0);
+      limb(G, shell, [sx * 0.22, 0.66, -0.62], [sx * 0.22, 0.12, -0.66], 0.11);
+      box(G, 0.22, 0.1, 0.4, graph, sx * 0.22, 0.05, -0.78);
+    });
+    box(G, 0.72, 0.28, 0.5, graph, 0, 0.74, 0.06);
+    // torso (tapered, 8-sided) with glowing back core
+    var tor = cyl(G, 0.5, 0.36, 1.05, shell, 0, 1.27, 0.06, 8); tor.scale.z = 0.62; tor.rotation.x = -0.05;
+    var core = cyl(G, 0.16, 0.16, 0.04, stM, 0, 1.42, 0.37, 24); core.rotation.x = Math.PI / 2;
+    ring(G, 0.22, 0.025, glow, 0, 1.42, 0.38);
+    box(G, 0.05, 0.42, 0.03, glow, 0, 1.0, 0.36);
+    // neck + glow ring
+    cyl(G, 0.1, 0.1, 0.22, graph, 0, 1.82, 0.02, 14); ring(G, 0.13, 0.02, glow, 0, 1.76, 0.02, Math.PI / 2, 0, 0);
+    // arms
+    [-1, 1].forEach(function (sx) {
+      ball(G, 0.22, graph, sx * 0.62, 1.7, 0.06); ring(G, 0.2, 0.025, glow, sx * 0.62, 1.7, 0.06, 0, 0, Math.PI / 2);
+      limb(G, shell, [sx * 0.64, 1.62, 0.06], [sx * 0.68, 1.2, -0.14], 0.1);
+      ball(G, 0.12, graph, sx * 0.68, 1.2, -0.14); ring(G, 0.11, 0.02, glow, sx * 0.68, 1.2, -0.14, 0, Math.PI / 2, 0);
+      limb(G, graph, [sx * 0.68, 1.2, -0.14], [sx * 0.42, 1.02, -0.68], 0.085);
+      box(G, 0.17, 0.07, 0.22, graph, sx * 0.4, 1.0, -0.74);
+    });
+    // head
+    var head = new THREE.Group(); head.position.set(0, 2.26, 0); G.add(head);
+    ball(head, 0.4, shell, 0, 0, 0, 1, 0.88, 0.95);
+    ball(head, 0.37, black, 0, 0.0, -0.2, 0.96, 0.6, 0.52);
+    [-1, 1].forEach(function (sx) {
+      box(head, 0.13, 0.05, 0.03, stM, sx * 0.13, 0.02, -0.405);
+      var ear = cyl(head, 0.14, 0.14, 0.1, graph, sx * 0.42, 0, 0.0, 24); ear.rotation.z = Math.PI / 2;
+      ring(head, 0.1, 0.02, glow, sx * 0.48, 0, 0, 0, Math.PI / 2, 0);
+    });
+    box(head, 0.05, 0.22, 0.24, graph, 0, 0.4, 0.04); ball(head, 0.045, glow, 0, 0.53, 0.04);
+    box(head, 0.07, 0.3, 0.04, stM, 0, 0.04, 0.4);
+    var halo = ring(head, 0.34, 0.03, stM, 0, 0.74, 0, Math.PI / 2, 0, 0);
+    // desk
+    box(G, 2.2, 0.08, 1.0, black, 0, 0.92, -0.85);
+    box(G, 2.2, 0.035, 0.035, glow, 0, 0.92, -1.35); [-1, 1].forEach(function (sx) { box(G, 0.035, 0.035, 1.0, glow, sx * 1.1, 0.92, -0.85); });
+    [-1, 1].forEach(function (sx) { box(G, 0.08, 0.9, 0.08, graph, sx * 1.0, 0.46, -1.25); box(G, 0.08, 0.9, 0.08, graph, sx * 1.0, 0.46, -0.45); });
+    box(G, 0.75, 0.025, 0.24, graph, 0, 0.97, -0.62); box(G, 0.7, 0.012, 0.03, glow, 0, 0.985, -0.56);
+    // holographic screen
+    var hm = new THREE.MeshBasicMaterial({ map: holoTexture(id), transparent: true, side: THREE.DoubleSide, opacity: 0.95 });
+    var holo = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.88), hm); holo.position.set(0, 1.62, -1.15); G.add(holo);
+    box(G, 1.4, 0.03, 0.03, glow, 0, 2.06, -1.15); box(G, 1.4, 0.03, 0.03, glow, 0, 1.18, -1.15);
+    [-1, 1].forEach(function (sx) { box(G, 0.03, 0.88, 0.03, glow, sx * 0.7, 1.62, -1.15); });
+    box(G, 0.05, 0.3, 0.05, graph, 0, 1.05, -1.15);
+    if (id === "mgr") { var tie = box(G, 0.13, 0.55, 0.02, glow, 0, 1.3, -0.26); tie.rotation.x = -0.05; box(G, 0.5, 0.04, 0.04, glow, 0, 1.55, -0.26); }
+    var pl = new THREE.PointLight(rc, 0.9, 6); pl.position.set(0, 2.8, -0.4); G.add(pl);
+    // label
+    var lc = document.createElement("canvas"); lc.width = 360; lc.height = 130;
+    var tex = new THREE.CanvasTexture(lc), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false })); sp.scale.set(1.9, 0.69, 1); sp.position.set(0, 3.75, 0); sp.renderOrder = 5; G.add(sp);
+    var b = { id: id, g: G, head: head, halo: halo, stM: stM, base: new THREE.Color(STC.idle), lc: lc, tex: tex, st: "idle", focus: false, nod: 0, ph: Math.random() * 6 };
+    bots[id] = b; W.scene.add(G); drawLabel(b, "idle"); return b;
+  }
+  function drawLabel(b, st) {
+    var c = b.lc, g = c.getContext("2d"), col = stColor(st), r = 24, w = c.width - 12, h = c.height - 12;
+    g.clearRect(0, 0, c.width, c.height); g.beginPath();
+    g.moveTo(6 + r, 6); g.arcTo(6 + w, 6, 6 + w, 6 + h, r); g.arcTo(6 + w, 6 + h, 6, 6 + h, r); g.arcTo(6, 6 + h, 6, 6, r); g.arcTo(6, 6, 6 + w, 6, r); g.closePath();
+    g.fillStyle = "rgba(5,9,18,0.9)"; g.fill(); g.lineWidth = 6; g.strokeStyle = col; g.stroke();
+    g.textAlign = "center"; g.fillStyle = "#EAF3FA"; g.font = "700 40px Vazirmatn, Tahoma, sans-serif"; g.fillText(NAMES[b.id], c.width / 2, 58);
+    g.fillStyle = col; g.font = "500 30px Vazirmatn, Tahoma, sans-serif"; g.fillText(LABEL[st] || "", c.width / 2, 100);
+    b.tex.needsUpdate = true;
+  }
+  function setRobot(id, st) {
+    var b = bots[id]; if (!b) return;
+    b.st = st; b.base.set(stColor(st)); b.stM.color.copy(b.base); drawLabel(b, st);
+  }
+  function glowTex(hexc) {
+    var c = document.createElement("canvas"); c.width = c.height = 128; var g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, hexc + "AA"); gr.addColorStop(1, hexc + "00"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+  }
+  var PERSONA = {
+    psych: "تو روانشناس ترید اتاق هستی. گرم ولی صریح حرف بزن و روی آمادگی ذهنی، انضباط و احساسات معامله‌گر تمرکز کن.",
+    market: "تو ناظر بازار اتاق هستی. درباره سشن‌ها، خبر و فضای کلی بازار حرف بزن و فقط به چیزی که در پرونده هست تکیه کن.",
+    setup: "تو تحلیلگر ستاپ و نقدینگی اتاق هستی. درباره ساختار، نقدینگی، نقطه ورود، حد ضرر و حد سود حرف بزن.",
+    risk: "تو مدیر ریسک اتاق هستی. درباره حجم ریسک، نسبت ریسک به ریوارد و مدیریت سرمایه حرف بزن.",
+    mgr: "تو مدیر اتاق ترید هستی و تصمیم نهایی با توست. دلیل تصمیم خودت و نظر اعضا را توضیح بده.",
+    bull: "تو محقق صعودی اتاق هستی و بهترین دلیل‌های خرید را از پرونده و گزارش‌ها می‌آوری، ولی صادق هستی و اگر دلیل ضعیف است می‌گویی.",
+    bear: "تو محقق نزولی اتاق هستی و بهترین دلیل‌های فروش و خطرهای معامله را از پرونده و گزارش‌ها می‌آوری، ولی صادق هستی و اگر دلیل ضعیف است می‌گویی."
+  };
+  function chatPrompt(id, q, hist) {
+    var f = lastCtx.f || read(), rep = lastCtx.reports || {};
+    var ctx = Object.keys(rep).map(function (k) { var r = rep[k]; return k + " [" + r.status + "]: " + (r.headline || ""); }).join("\n");
+    var v = lastCtx.verdict ? "تصمیم مدیر: " + DEC[lastCtx.verdict.decision] + " - " + (lastCtx.verdict.headline || "") : "هنوز تصمیمی صادر نشده.";
+    return PREFACE.split(" فقط از اطلاعاتی")[0] + " " + PERSONA[id] + " کوتاه و محاوره‌ای جواب بده (حداکثر ۴ جمله). فقط از اطلاعات پرونده استفاده کن و چیزی از خودت نساز؛ اگر نمی‌دانی بگو نمی‌دانم. جواب فقط متن ساده باشد، بدون JSON." +
+      "\n\nپرونده:\n" + tradeBlock(f) + "\n\nگزارش‌های اتاق تا الان:\n" + (ctx || "هنوز گزارشی نیست؛ پرونده فرستاده نشده.") + "\n" + v +
+      "\n\nگفتگوی قبلی:\n" + (hist.slice(-6).map(function (m) { return (m.r === "me" ? "کاربر: " : "تو: ") + m.t; }).join("\n") || "ندارد") + "\n\nپیام جدید کاربر: " + q;
+  }
+  function setupInteraction(host, renderer, camera, controls) {
+    var curId = null, hists = {}, busy = false, tts = false, dict = null, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    renderer.domElement.style.touchAction = "pan-y";
+    var vs = document.createElement("div"); vs.className = "vstamp"; vs.hidden = true; host.appendChild(vs);
+    var fab = document.createElement("div"); fab.className = "fab";
+    var fb1 = document.createElement("button"); fb1.type = "button"; fb1.textContent = "پرونده معامله";
+    var fb2 = document.createElement("button"); fb2.type = "button"; fb2.className = "go"; fb2.textContent = "بفرست به اتاق";
+    var fst = document.createElement("span"); fst.className = "stat"; fab.appendChild(fb1); fab.appendChild(fb2); fab.appendChild(fst); host.appendChild(fab);
+    fb1.addEventListener("click", function () { setBig(false); var d = document.getElementById("dockfile"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    fb2.addEventListener("click", function () { $("go").click(); });
+    var ex = document.createElement("button"); ex.type = "button"; ex.className = "expand"; ex.textContent = "بزرگ‌نمایی"; host.appendChild(ex);
+    var hint = document.createElement("div"); hint.className = "hint"; hint.textContent = "روی هر ربات بزن تا باهاش حرف بزنی"; host.appendChild(hint);
+    var chat = document.createElement("div"); chat.className = "chat"; chat.hidden = true;
+    chat.innerHTML = '<div class="chat-h"><b class="chn"></b><span><button type="button" class="chv">صدا: خاموش</button><button type="button" class="chx">بستن</button></span></div><div class="chat-m"></div><div class="chat-i"><input type="text" class="chi" placeholder="بنویس یا میکروفون را بزن"><button type="button" class="chmic" hidden>میکروفون</button><button type="button" class="chs">بفرست</button></div>';
+    host.appendChild(chat);
+    var q$ = function (c) { return chat.querySelector(c); }, msgs = q$(".chat-m"), inp = q$(".chi"), mic = q$(".chmic"), vb = q$(".chv");
+    function setBig(b) { host.classList.toggle("big", b); ex.textContent = b ? "کوچک‌کردن" : "بزرگ‌نمایی"; document.body.style.overflow = b ? "hidden" : ""; }
+    ex.addEventListener("click", function () { setBig(!host.classList.contains("big")); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!chat.hidden) closeChat(); else setBig(false); } });
+    function defView() { var wide = camera.aspect < 1.3; return { p: new THREE.Vector3(wide ? 10 : 8, wide ? 7.5 : 6.5, wide ? 17 : 12.5), q: new THREE.Vector3(-1, 2, -1) }; }
+    function flyTo(p1, q1) { W.fly = { t0: performance.now(), p0: camera.position.clone(), p1: p1, q0: controls.target.clone(), q1: q1 }; }
+    function add(cls, text) { var d = document.createElement("div"); d.className = cls; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; }
+    function speak(t) { if (!tts || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = "fa-IR"; speechSynthesis.speak(u); } catch (e) {} }
+    function openChat(id) {
+      if (curId && bots[curId]) bots[curId].focus = false;
+      curId = id; var b = bots[id], gp = b.g.position, wide = camera.aspect < 1.3;
+      b.focus = true; b.nod = performance.now() / 1000 + 1.2; hint.hidden = true;
+      var th = b.g.rotation.y, fx = -Math.sin(th), fz = -Math.cos(th), dd = wide ? 7 : 4.6, sx = Math.abs(fx) > 0.5;
+      flyTo(new THREE.Vector3(gp.x + fx * dd + (sx ? 0 : 0.8), 3.4, gp.z + fz * dd + (sx ? 0.8 : 0)), new THREE.Vector3(gp.x, 2.3, gp.z));
+      chat.hidden = false; fab.hidden = true; q$(".chn").textContent = NAMES[id]; msgs.textContent = "";
+      (hists[id] = hists[id] || []).forEach(function (m) { add(m.r, m.t); });
+      if (!hists[id].length) add("bot", "سلام، من " + NAMES[id] + " هستم. هر چی می‌خوای درباره‌ی پرونده بپرس.");
+      inp.focus();
+    }
+    function closeChat() {
+      if (curId && bots[curId]) bots[curId].focus = false; curId = null; chat.hidden = true; fab.hidden = false;
+      if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {}
+      var d = defView(); flyTo(d.p, d.q);
+    }
+    q$(".chx").addEventListener("click", closeChat);
+    vb.style.display = window.speechSynthesis ? "" : "none";
+    vb.addEventListener("click", function () { tts = !tts; vb.textContent = "صدا: " + (tts ? "روشن" : "خاموش"); if (!tts && window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {} });
+    async function send() {
+      var q = inp.value.trim(); if (!q || busy || !curId) return;
+      var id = curId, h = (hists[id] = hists[id] || []); inp.value = ""; add("me", q);
+      var bub = add("bot", "..."); busy = true;
+      try {
+        if (!sample) throw { code: "x" };
+        var r = await sample(chatPrompt(id, q, h), { modelTier: "quick", cache: false }), t = (r && r.text || "").trim() || "جوابی نیامد.";
+        bub.textContent = t; h.push({ r: "me", t: q }, { r: "bot", t: t }); bots[id].nod = performance.now() / 1000 + 0.8; speak(t);
+      } catch (e) { bub.textContent = errCopy(e) || "جواب نیامد."; }
+      busy = false; msgs.scrollTop = msgs.scrollHeight;
+    }
+    q$(".chs").addEventListener("click", send);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } });
+    (async function () {
+      try { if (window.claude && window.claude.use) dict = await window.claude.use("dictation"); } catch (e) {}
+      if (dict) { try { dict.onFinal(function (x) { inp.value = (inp.value + " " + x.text).trim(); send(); }); } catch (e) {} }
+      mic.hidden = !(dict || SR);
+    })();
+    mic.addEventListener("click", function () {
+      if (dict) { dict.start().catch(function () {}); return; }
+      if (!SR) return;
+      try {
+        var rec = new SR(); rec.lang = "fa-IR"; rec.interimResults = false;
+        rec.onresult = function (ev) { inp.value = ev.results[0][0].transcript; send(); };
+        rec.onend = function () { mic.textContent = "میکروفون"; }; rec.onerror = function () { mic.textContent = "میکروفون"; };
+        rec.start(); mic.textContent = "دارم گوش می‌دم...";
+      } catch (e) {}
+    });
+    // click and hover on robots
+    var ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), down = null, dom = renderer.domElement;
+    function pick(ev) {
+      var r = dom.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ptr, camera);
+      var hit = ray.intersectObjects(Object.keys(bots).map(function (k) { return bots[k].g; }), true)[0];
+      if (!hit) return null; var o = hit.object; while (o && !(o.userData && o.userData.botId)) o = o.parent; return o ? o.userData.botId : null;
+    }
+    dom.addEventListener("pointerdown", function (e) { down = [e.clientX, e.clientY]; });
+    dom.addEventListener("pointerup", function (e) {
+      if (!down) return; var moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null;
+      if (moved > 8) return; var id = pick(e); if (id) openChat(id);
+    });
+    dom.addEventListener("pointermove", function (e) { dom.style.cursor = pick(e) ? "pointer" : "grab"; });
+  }
+  function artTex(c1, c2) {
+    var c = document.createElement("canvas"); c.width = 160; c.height = 220; var g = c.getContext("2d"), i;
+    var gr = g.createLinearGradient(0, 0, 0, 220); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, 160, 220);
+    g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 3; g.beginPath();
+    for (i = 0; i <= 8; i++) { var y = 170 - i * 12 - Math.sin(i * 1.3) * 18; i ? g.lineTo(14 + i * 16, y) : g.moveTo(14, y); } g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.arc(110, 60, 28, 0, 7); g.fill();
+    return new THREE.CanvasTexture(c);
+  }
+  function plant(S, x, z, s, tall) {
+    var P = new THREE.Group(); P.position.set(x, 0, z); P.scale.setScalar(s); S.add(P);
+    var potM = M(0x1B2A6B, { roughness: 0.3, metalness: 0.4 }), leafM = M(0x1FB57A, { roughness: 0.5, metalness: 0.05 }), leaf2 = M(0x138A5E, { roughness: 0.5 });
+    cyl(P, 0.5, 0.36, 0.75, potM, 0, 0.38, 0, 28); ring(P, 0.5, 0.04, GL(0xFFC83D), 0, 0.75, 0, Math.PI / 2, 0, 0);
+    cyl(P, 0.44, 0.44, 0.05, M(0x2A1B10, { roughness: 1 }), 0, 0.74, 0, 24);
+    if (tall) { cyl(P, 0.06, 0.09, 1.6, M(0x6B4B2A), 0, 1.5, 0, 8); }
+    for (var k = 0; k < 11; k++) {
+      var a = k * 2.4, up = tall ? 2.2 + (k % 3) * 0.2 : 1.15 + (k % 4) * 0.18, r = 0.15 + (k % 3) * 0.08;
+      var l = ball(P, 0.34, k % 2 ? leafM : leaf2, Math.sin(a) * r, up, Math.cos(a) * r, 0.2, tall ? 0.9 : 0.75, 0.06);
+      l.rotation.set(Math.cos(a) * 0.7, a, -Math.sin(a) * 0.7);
+    }
+    ball(P, 0.05, GL(0xFFC83D), 0, tall ? 2.6 : 1.7, 0);
+  }
+  function lamp(S, x, z) {
+    box(S, 0.01, 0.01, 0.01, GL(0), x, 0, z);
+    cyl(S, 0.32, 0.36, 0.06, M(0xC9A227, { metalness: 0.9, roughness: 0.25 }), x, 0.03, z, 24);
+    cyl(S, 0.03, 0.03, 2.5, M(0xC9A227, { metalness: 0.9, roughness: 0.25 }), x, 1.28, z, 10);
+    var sh = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 0.6, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFD98A, side: THREE.DoubleSide })); sh.position.set(x, 2.7, z); S.add(sh);
+    var hl = new THREE.PointLight(0xFFC869, 0.9, 7); hl.position.set(x, 2.5, z); S.add(hl);
+    var cone = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 1.4, 2.4, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFC869, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); cone.position.set(x, 1.4, z); S.add(cone);
+  }
+  function pedestal(S, x, z) {
+    box(S, 1.5, 1.1, 1.5, M(0x111A4A, { metalness: 0.6, roughness: 0.3 }), x, 0.55, z);
+    box(S, 1.6, 0.08, 1.6, GL(0xFFC83D), x, 1.12, z); box(S, 1.6, 0.06, 1.6, GL(0xFFC83D), x, 0.04, z);
+  }
+  function decorate(S) {
+    var i; W.spin = [];
+    // rug under the team
+    box(S, 13.5, 0.02, 5.6, M(0x121A55, { roughness: 0.95, metalness: 0 }), 0, 0.015, 0.8);
+    box(S, 13.5, 0.025, 0.07, GL(0xFFC83D), 0, 0.02, -2.0); box(S, 13.5, 0.025, 0.07, GL(0xFFC83D), 0, 0.02, 3.6);
+    box(S, 0.07, 0.025, 5.7, GL(0xFFC83D), -6.75, 0.02, 0.8); box(S, 0.07, 0.025, 5.7, GL(0xFFC83D), 6.75, 0.02, 0.8);
+    // plants
+    plant(S, -10.4, -5.6, 1.5, true); plant(S, 10.4, -5.6, 1.5, true); plant(S, -8.2, 5.2, 1.2, false); plant(S, 7.4, 6.4, 1.1, false); plant(S, -7.6, -5.8, 0.9, false);
+    // floor lamps
+    lamp(S, -8.6, -3.4); lamp(S, 8.6, -3.4); lamp(S, -9.5, 3.2);
+    // statues: rising gold bars and a holo globe
+    pedestal(S, -6.9, -5.0);
+    [0.35, 0.6, 0.9, 1.3].forEach(function (hh, k) { box(S, 0.26, hh, 0.26, M(0xFFC83D, { metalness: 0.95, roughness: 0.2, emissive: 0x7A5A08, emissiveIntensity: 0.5 }), -7.4 + k * 0.34, 1.16 + hh / 2, -5.0); });
+    pedestal(S, 6.9, -5.0);
+    var globe = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 2), new THREE.MeshBasicMaterial({ color: 0x38D5FF, wireframe: true })); globe.position.set(6.9, 2.0, -5.0); S.add(globe); W.spin.push(globe);
+    var knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.24, 0.07, 80, 12), M(0xFFC83D, { metalness: 1, roughness: 0.15, emissive: 0x7A5A08, emissiveIntensity: 0.6 })); knot.position.set(6.9, 2.0, -5.0); S.add(knot); W.spin.push(knot);
+    // wall art
+    [[-8.2, 4.9, "#1B2A8A", "#7A3AA0"], [8.2, 4.9, "#0F5D7A", "#14204F"], [-10.6, 4.4, "#7A3AA0", "#1B2A8A"], [10.6, 4.4, "#14204F", "#0F5D7A"]].forEach(function (f) {
+      box(S, 1.9, 2.5, 0.08, GL(0xFFC83D), f[0], f[1], -6.9);
+      var art = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.3), new THREE.MeshBasicMaterial({ map: artTex(f[2], f[3]) })); art.position.set(f[0], f[1], -6.84); S.add(art);
+    });
+    // bookshelf
+    var sx = 12.2, sz = -2.6, frameM = M(0x111A4A, { metalness: 0.5, roughness: 0.4 }), cols = [0xFF4D8D, 0x38D5FF, 0xFFC83D, 0x6C7BFF, 0x39FF9A];
+    box(S, 0.5, 4.4, 3.2, frameM, sx, 2.2, sz);
+    for (i = 0; i < 4; i++) {
+      box(S, 0.55, 0.06, 3.2, GL(0xFFC83D), sx - 0.02, 0.5 + i * 1.05, sz);
+      for (var k = 0; k < 9; k++) { var bh = 0.5 + ((k * 37 + i * 13) % 40) / 100; box(S, 0.34, bh, 0.16, M(cols[(k + i) % 5], { roughness: 0.6 }), sx - 0.08, 0.53 + i * 1.05 + bh / 2, sz - 1.35 + k * 0.32); }
+    }
+    // lounge sofa and coffee table
+    var sofa = new THREE.Group(); sofa.position.set(10.2, 0, 2.6); sofa.rotation.y = -Math.PI / 2; S.add(sofa);
+    var sofaM = M(0x2A3FA8, { roughness: 0.7, metalness: 0.05 });
+    box(sofa, 3.0, 0.5, 1.1, sofaM, 0, 0.45, 0); box(sofa, 3.0, 0.9, 0.3, sofaM, 0, 0.95, 0.4); box(sofa, 0.3, 0.7, 1.1, sofaM, -1.5, 0.7, 0); box(sofa, 0.3, 0.7, 1.1, sofaM, 1.5, 0.7, 0);
+    box(sofa, 3.0, 0.04, 0.04, GL(0xFFC83D), 0, 0.2, -0.55);
+    box(S, 1.2, 0.06, 0.8, M(0x0E141B, { metalness: 0.9, roughness: 0.1 }), 8.4, 0.45, 2.6); box(S, 1.2, 0.03, 0.03, GL(0x38D5FF), 8.4, 0.44, 3.0);
+    ball(S, 0.12, GL(0xFFC83D), 8.4, 0.62, 2.6);
+  }
+  function skylineTex() {
+    var c = document.createElement("canvas"); c.width = 1024; c.height = 400; var g = c.getContext("2d"), i, j, s = 11;
+    var r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    var gr = g.createLinearGradient(0, 0, 0, 400); gr.addColorStop(0, "#14194A"); gr.addColorStop(1, "#5B3A7A"); g.fillStyle = gr; g.fillRect(0, 0, 1024, 400);
+    for (i = 0; i < 26; i++) {
+      var w = 40 + r() * 50, h = 120 + r() * 240, x = i * 40 + r() * 10;
+      g.fillStyle = "rgba(12,16,48," + (0.75 + r() * 0.25) + ")"; g.fillRect(x, 400 - h, w, h);
+      for (j = 0; j < h / 14; j++) for (var k = 0; k < w / 10; k++) { if (r() > 0.45) { g.fillStyle = r() > 0.3 ? "#FFD36A" : "#BFE6FF"; g.fillRect(x + 4 + k * 10, 400 - h + 6 + j * 14, 4, 6); } }
+    }
+    return new THREE.CanvasTexture(c);
+  }
+  function buildScene() {
+    var host = $("scene");
+    try {
+      if (!window.THREE || !THREE.OrbitControls) throw new Error("no three");
+      W = { scene: new THREE.Scene() }; var S = W.scene, i;
+      S.background = new THREE.Color(0x0A0E2A); S.fog = new THREE.FogExp2(0x0A0E2A, 0.022);
+      var renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      host.appendChild(renderer.domElement);
+      var camera = new THREE.PerspectiveCamera(42, 1.6, 0.1, 100); camera.position.set(8, 6.5, 12.5);
+      var controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.set(-1, 2, -1); controls.enablePan = false; controls.enableZoom = false; controls.maxPolarAngle = Math.PI / 2.05; controls.minPolarAngle = 0.5; controls.enableDamping = true;
+      S.add(new THREE.AmbientLight(0x6070A0, 0.65));
+      var sun = new THREE.DirectionalLight(0xBFD6FF, 0.5); sun.position.set(5, 10, 6); S.add(sun);
+      var tvl = new THREE.PointLight(0xFFD36A, 1.1, 18); tvl.position.set(0, 3.8, -4.6); S.add(tvl);
+      // floor + grid
+      var floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 30), new THREE.MeshStandardMaterial({ color: 0x0B1030, roughness: 0.25, metalness: 0.85 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0); S.add(floor);
+      var grid = new THREE.GridHelper(44, 44, 0x8A6A12, 0x1A2250); grid.position.y = 0.01; grid.material.transparent = true; grid.material.opacity = 0.55; S.add(grid);
+      // walls
+      var wallM = new THREE.MeshStandardMaterial({ color: 0x0C1238, roughness: 0.8 });
+      var back = new THREE.Mesh(new THREE.PlaneGeometry(44, 16), wallM); back.position.set(0, 8, -7); S.add(back);
+      [-1, 1].forEach(function (sx) { var sw = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), wallM); sw.rotation.y = -sx * Math.PI / 2; sw.position.set(sx * 13, 8, 0); S.add(sw); });
+      // neon strips on walls and floor edges
+      var cy = GL(0xFFC83D), mg = GL(0x38D5FF), vi = GL(0x6C7BFF);
+      [-13.9, -9.5, 9.5, 13.9].forEach(function (x, k) { box(S, 0.12, 12, 0.12, k % 2 ? mg : cy, x, 6, -6.9); });
+      [-1, 1].forEach(function (sx) {
+        [0.15, 2.5, 5, 7.5].forEach(function (y, k) { box(S, 0.1, 0.1, 30, k % 2 ? vi : (sx > 0 ? cy : mg), sx * 12.9, y, 0); });
+      });
+      box(S, 44, 0.1, 0.1, cy, 0, 0.12, -6.9); box(S, 44, 0.1, 0.1, mg, 0, 9.5, -6.9);
+      // TV with neon frame and glow
+      box(S, 8.8, 4.8, 0.22, M(0x0E141B, { metalness: 0.8 }), 0, 4.0, -6.1);
+      box(S, 8.9, 0.09, 0.1, cy, 0, 6.45, -5.98); box(S, 8.9, 0.09, 0.1, cy, 0, 1.55, -5.98);
+      box(S, 0.09, 4.9, 0.1, mg, -4.45, 4.0, -5.98); box(S, 0.09, 4.9, 0.1, mg, 4.45, 4.0, -5.98);
+      tvTex = new THREE.CanvasTexture(tvCan); tvTex.anisotropy = 4;
+      var screen = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 4.3), new THREE.MeshBasicMaterial({ map: tvTex })); screen.position.set(0, 4.0, -5.96); S.add(screen);
+      var hg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex("#FFC83D"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); hg.scale.set(17, 10, 1); hg.position.set(0, 4.0, -6.4); S.add(hg);
+      var hg2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex("#38D5FF"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 })); hg2.scale.set(9, 6, 1); hg2.position.set(5.5, 2.5, -6.4); S.add(hg2);
+      box(S, 1.6, 0.9, 0.4, M(0x0E141B, { metalness: 0.8 }), 0, 0.45, -6.1);
+      // floor lane toward the TV
+      box(S, 0.08, 0.02, 12, cy, 0, 0.03, -1); [-3, 3].forEach(function (x) { box(S, 0.04, 0.02, 12, vi, x, 0.03, -1); });
+      var sky = new THREE.Mesh(new THREE.PlaneGeometry(24, 9.4), new THREE.MeshBasicMaterial({ map: skylineTex() })); sky.rotation.y = Math.PI / 2; sky.position.set(-12.85, 5.6, -1); S.add(sky);
+      [-6, -3, 0, 3, 6].forEach(function (x) {
+        var pt = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.7, 1.7), new THREE.MeshStandardMaterial({ color: 0x1B2A6B, transparent: true, opacity: 0.55, roughness: 0.2 })); pt.position.set(x, 0.95, -0.6); S.add(pt);
+        box(S, 0.08, 0.05, 1.7, cy, x, 1.82, -0.6);
+      });
+      decorate(S);
+      Object.keys(POS).forEach(makeBot);
+      // drifting light dust
+      var N = 180, pos = new Float32Array(N * 3);
+      for (i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 24; pos[i * 3 + 1] = Math.random() * 8; pos[i * 3 + 2] = -6 + Math.random() * 16; }
+      var pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      var dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x7FDFFF, size: 0.07, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false })); S.add(dust);
+      drawChart(); W.fly = null; setupInteraction(host, renderer, camera, controls);
+
+      var composer = null, bloom = null;
+      if (THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass) {
+        composer = new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(S, camera));
+        bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.9, 0.55, 0.2); composer.addPass(bloom);
+      }
+      function size() {
+        var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+        renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); composer.setSize(w, h); }
+        camera.aspect = w / h; var wide = camera.aspect < 1.3; camera.position.set(wide ? 10 : 8, wide ? 7.5 : 6.5, wide ? 17 : 12.5); camera.fov = wide ? 52 : 42; camera.updateProjectionMatrix();
+      }
+      size(); if (window.ResizeObserver) new ResizeObserver(size).observe(host); else window.addEventListener("resize", size);
+      renderer.domElement.setAttribute("role", "img");
+      renderer.domElement.setAttribute("aria-label", "اتاق ترید سه‌بعدی نئونی: ربات‌های انسان‌نما در یک اتاق نئونی پشت میز نشسته‌اند و به چارت روی تلویزیون نگاه می‌کنند. بکش تا بچرخد.");
+
+      (function tick(t) {
+        requestAnimationFrame(tick);
+        var s = t / 1000;
+        if (!reduceMotion) {
+          Object.keys(bots).forEach(function (id) {
+            var b = bots[id], run = b.st === "running";
+            b.head.rotation.y = b.focus ? 0 : Math.sin(s * 0.5 + b.ph) * 0.22;
+            b.head.rotation.x = s < b.nod ? Math.sin(s * 9) * 0.18 : 0;
+            b.head.position.y = 2.26 + (run ? Math.sin(s * 6) * 0.03 : Math.sin(s * 1.2 + b.ph) * 0.01);
+            b.halo.rotation.z = s * (run ? 3 : 0.6);
+            b.stM.color.copy(b.base).multiplyScalar(run ? 0.55 + 0.45 * Math.sin(s * 5) : 1);
+          });
+          W.spin.forEach(function (m) { m.rotation.y += 0.012; });
+          var a = pg.attributes.position.array;
+          for (var k = 0; k < N; k++) { a[k * 3 + 1] += 0.004; if (a[k * 3 + 1] > 8) a[k * 3 + 1] = 0; }
+          pg.attributes.position.needsUpdate = true;
+        }
+        if (W.fly) {
+          var k = Math.min(1, (t - W.fly.t0) / 700), e = k * k * (3 - 2 * k);
+          camera.position.lerpVectors(W.fly.p0, W.fly.p1, e); controls.target.lerpVectors(W.fly.q0, W.fly.q1, e); if (k >= 1) W.fly = null;
+        }
+        controls.update(); if (composer) composer.render(); else renderer.render(S, camera);
+      })(0);
+    } catch (e) {
+      W = null; host.style.aspectRatio = "auto"; host.style.padding = "16px"; host.style.color = "#C9D6DF";
+      host.textContent = "نمایش سه‌بعدی در این مرورگر کار نمی‌کند. نظر هر عضو در کارت‌های پایین هست.";
+    }
+  }
+
+  function makeSample() {
+    var TIER = { quick: "claude-haiku-5-5", "default": "claude-sonnet-5-5", complex: "claude-sonnet-5-5" };
+    function err(code, message) { return { code: code, message: message }; }
+    function toB64(file) {
+      return new Promise(function (res, rej) {
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+          var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          res(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+        };
+        img.onerror = function () { rej(err("image_rejected", "bad image")); };
+        img.src = url;
+      });
+    }
+    function parse(t) {
+      var cands = [t], m = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) cands.push(m[1]);
+      var a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a >= 0 && b > a) cands.push(t.slice(a, b + 1));
+      for (var i = 0; i < cands.length; i++) { try { return JSON.parse(cands[i]); } catch (e) {} }
+      return undefined;
+    }
+    async function raw(prompt, o) {
+      var key = ""; try { key = localStorage.getItem("room_key") || ""; } catch (e) {}
+      if (!key) throw err("not_granted", "no key");
+      var content = [];
+      if (o.images) content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: await toB64(o.images) } });
+      content.push({ type: "text", text: prompt });
+      var r;
+      try {
+        r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST", signal: o.signal,
+          headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+          body: JSON.stringify({ model: (function () { try { return localStorage.getItem("room_model") || ""; } catch (e) { return ""; } })() || TIER[o.modelTier || "default"] || TIER["default"], max_tokens: 1500, messages: [{ role: "user", content: content }] })
+        });
+      } catch (e) { if (e && e.name === "AbortError") throw err("cancelled", "cancelled"); throw err("upstream_error", "network"); }
+      if (r.status === 401 || r.status === 403) throw err("not_granted", "key");
+      if (r.status === 429) throw err("rate_limited", "limit");
+      if (!r.ok) { var eb = {}; try { eb = await r.json(); } catch (e) {} throw err("upstream_error", "http " + r.status + ((eb.error && eb.error.message) ? " - " + eb.error.message : "")); }
+      var d = await r.json();
+      return (d.content || []).filter(function (x) { return x.type === "text"; }).map(function (x) { return x.text; }).join("");
+    }
+    var f = function (p, o) { return raw(p, o || {}).then(function (t) { return { text: t, truncated: false }; }); };
+    f.json = function (p, o) { return raw(p, o || {}).then(function (t) { var v = parse(t); if (v === undefined) throw err("invalid_json", "json"); return v; }); };
+    f.limits = function () { return Promise.resolve({ images: { maxCount: 1, maxInputBytes: 20000000, mediaTypes: ["image/png", "image/jpeg", "image/webp", "image/gif"] } }); };
+    return f;
+  }
+
+  /* ---------- wiring ---------- */
+  buildScene(); setCandles(sampleCandles(), true); buildSeats();
+  ["symbol", "tf", "entry", "sl", "tp"].forEach(function (id) { $(id).addEventListener("input", drawChart); $(id).addEventListener("change", drawChart); });
+  $("candles").addEventListener("change", function () {
+    var file = $("candles").files && $("candles").files[0];
+    if (!file) { setCandles(sampleCandles(), true); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var arr = parseCsv(String(fr.result || ""));
+      if (arr.length < 20) {
+        banner("فایل کندل خوانده نشد. ستون‌ها باید تاریخ و زمان، سپس Open، High، Low و Close باشند و حداقل ۲۰ کندل داشته باشند.");
+        setCandles(sampleCandles(), true); $("candles").value = ""; return;
+      }
+      banner(""); setCandles(arr, false);
+      $("cnote").textContent = arr.length + " کندل خوانده شد. تحلیلگر ستاپ از روی همین‌ها نقدینگی و نقطه ورود را پیدا می‌کند. این قیمت زنده نیست.";
+    };
+    fr.onerror = function () { banner("فایل خوانده نشد."); };
+    fr.readAsText(file);
+  });
+  $("mood").addEventListener("input", function () { $("moodv").textContent = $("mood").value; });
+  $("file").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  $("go").addEventListener("click", function () { run(); });
+  $("stop").addEventListener("click", function () { if (ctl) ctl.abort(); });
+  $("chart").addEventListener("change", function () {
+    var p = $("preview"), f = $("chart").files && $("chart").files[0];
+    if (p.dataset.url) { try { URL.revokeObjectURL(p.dataset.url); } catch (e) {} p.dataset.url = ""; }
+    if (f) { var u = URL.createObjectURL(f); p.src = u; p.dataset.url = u; p.classList.add("on"); } else { p.removeAttribute("src"); p.classList.remove("on"); }
+  });
+
+  var chartField = $("chart").closest("label");
+  chartField.hidden = true;
+  (async function () {
+    try {
+      sample = window.claude && window.claude.use ? await window.claude.use("sample") : makeSample();
+    } catch (e) { sample = null; }
+    if (!sample) { banner("عامل‌های هوش مصنوعی فقط وقتی این صفحه داخل Claude باز شود کار می‌کنند."); $("go").disabled = true; return; }
+    try {
+      var caps = await sample.limits();
+      if (caps && caps.images) { imgCaps = true; chartField.hidden = false; $("chart").accept = caps.images.mediaTypes.join(","); }
+    } catch (e) {}
+  })();
+})();
+</script>
+<script>
+(function () {
+  var inp = document.getElementById("apikey"), ban = document.getElementById("banner");
+  function has() { try { return !!localStorage.getItem("room_key"); } catch (e) { return false; } }
+  function hint() { if (!has()) { ban.textContent = "برای شروع، کلید Claude API را در بخش بالای صفحه وارد کن."; ban.classList.add("on"); document.getElementById("keybox").open = true; } }
+  document.getElementById("savekey").addEventListener("click", function () {
+    var mv = document.getElementById("apimodel").value.trim(); try { if (mv) localStorage.setItem("room_model", mv); } catch (e) {}
+    var v = inp.value.trim(); if (!v) return;
+    try { localStorage.setItem("room_key", v); } catch (e) {}
+    inp.value = ""; ban.classList.remove("on"); document.getElementById("keybox").open = false;
+  });
+  document.getElementById("clearkey").addEventListener("click", function () { try { localStorage.removeItem("room_key"); } catch (e) {} hint(); });
+  hint();
+})();
+</script>
+<script>
+(function () {
+  /* ورودی از مینی‌اپ: سیگنال و کندل‌ها را در پرونده معامله می‌گذارد */
+  var raw; try { raw = localStorage.getItem("room_inbox"); } catch (e) {}
+  if (!raw) return;
+  var d; try { d = JSON.parse(raw); } catch (e) { return; }
+  try { localStorage.removeItem("room_inbox"); } catch (e) {}
+  function set(id, v) { var el = document.getElementById(id); if (el && v !== undefined && v !== null && v !== "") { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); } }
+  set("symbol", d.symbol); set("dir", d.dir); set("entry", d.entry); set("sl", d.sl); set("tp", d.tp); set("tf", d.tf);
+  if (d.csv) {
+    try {
+      var dt = new DataTransfer(); dt.items.add(new File([d.csv], "candles.csv", { type: "text/csv" }));
+      var f = document.getElementById("candles"); f.files = dt.files; f.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch (e) {}
+  }
+  var dock = document.getElementById("dockfile"); if (dock) dock.open = true;
+  var st = document.getElementById("status"); if (st) st.textContent = "سیگنال از مینی‌اپ آمد. «بفرست به اتاق» را بزن.";
+})();
+</script>
+</body>
+</html>
