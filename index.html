@@ -187,6 +187,7 @@ function fmt(p) { return p == null || !isFinite(p) ? "-" : Number(p).toFixed(dec
 /* ---------- i18n ---------- */
 var L = {
 fa: {
+ testAI: "تست هوش مصنوعی",
  manTag: "دستی", manT: "قیمت‌های دستی ایران", manNote: "اگر قیمت خودکار نیامد، اینجا بزن. عدد به تومان است. تا وقتی خودکار نیاید، همین نمایش داده می‌شود.", manUsd: "دلار", manUsdt: "تتر", manG18: "طلای ۱۸ گرم",
  toolH: "خط افقی", toolT: "خط روند", toolZ: "ناحیه", toolF: "فیبوناچی", toolUndo: "برگردان", toolClr: "پاک همه", toolRst: "ریست",
  hintH: "روی چارت بزن تا خط بیفتد", hintP1: "نقطه اول را بزن", hintP2: "نقطه دوم را بزن",
@@ -225,6 +226,7 @@ fa: {
  aiSys: "فارسی و کوتاه جواب بده.", tzT: "منطقه زمانی", noDraft: "روند الان خنثی است و جهت روشنی نیست. پیشنهادی داده نمی‌شود. صبر کن تا جهت مشخص شود.", gKey: "کلید Gemini (رایگان از Google AI Studio)", provT: "هوش مصنوعی فعال", gModel: "مدل Gemini", gCustom: "یا اسم مدل دلخواه", tzAuto: "خودکار (ساعت گوشی)", fmt24: "قالب ساعت", f24: "۲۴ ساعته", f12: "۱۲ ساعته", chooseLang: "زبان برنامه",
 },
 en: {
+ testAI: "Test AI",
  manTag: "manual", manT: "Manual Iran prices", manNote: "If automatic prices do not load, enter them here in toman. They show until live data arrives.", manUsd: "Dollar", manUsdt: "Tether", manG18: "18k gold g",
  toolH: "H-line", toolT: "Trend", toolZ: "Zone", toolF: "Fib", toolUndo: "Undo", toolClr: "Clear", toolRst: "Reset",
  hintH: "Tap the chart to place the line", hintP1: "Tap the first point", hintP2: "Tap the second point",
@@ -263,6 +265,7 @@ en: {
  aiSys: "Reply in English, briefly.", tzT: "Time zone", noDraft: "The trend is flat with no clear direction, so no idea is offered. Wait for direction.", gKey: "Gemini key (free from Google AI Studio)", provT: "Active AI", gModel: "Gemini model", gCustom: "Or a custom model name", tzAuto: "Automatic (phone time)", fmt24: "Clock format", f24: "24-hour", f12: "12-hour", chooseLang: "App language",
 },
 ar: {
+ testAI: "اختبار الذكاء الاصطناعي",
  manTag: "يدوي", manT: "أسعار إيران اليدوية", manNote: "إذا لم تصل الأسعار تلقائياً أدخلها هنا بالتومان. تظهر حتى تصل البيانات الحية.", manUsd: "الدولار", manUsdt: "تيثر", manG18: "ذهب 18 غرام",
  toolH: "خط أفقي", toolT: "خط اتجاه", toolZ: "منطقة", toolF: "فيبوناتشي", toolUndo: "تراجع", toolClr: "مسح", toolRst: "إعادة",
  hintH: "اضغط على الشارت لوضع الخط", hintP1: "اضغط النقطة الأولى", hintP2: "اضغط النقطة الثانية",
@@ -790,18 +793,37 @@ function gKey() { return (ls("sp_gkey") || "").trim(); }
 function prov() { var p = ls("sp_prov"); return p === "claude" || p === "gemini" ? p : (claudeKey() && !gKey() ? "claude" : "gemini"); }
 function aiReady() { return prov() === "claude" ? !!claudeKey() : !!gKey(); }
 
-function gmodels() { var c = (ls("sp_gmodel") || "").trim(), ok = ls("sp_gmodel_ok"); var L0 = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]; if (c) return [c]; if (ok) return [ok].concat(L0.filter(function (x) { return x !== ok; })); return L0; }
+var L0 = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+function gmodels() {
+  var c = (ls("sp_gmodel") || "").trim(), ok = ls("sp_gmodel_ok"); if (c) return [c];
+  var found = jget("sp_gmlist", []), base = found.length ? found : L0;
+  return ok ? [ok].concat(base.filter(function (x) { return x !== ok; })) : base;
+}
+/* ask Google which models this key can really use, so no name is guessed */
+function discoverModels() {
+  var key = gKey(); if (!key || ls("sp_gmodel") || jget("sp_gmlist", []).length) return Promise.resolve();
+  var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 12000);
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key }, signal: ac.signal })
+    .then(function (r) { clearTimeout(tm); return r.json(); })
+    .then(function (j) {
+      var names = (j.models || []).filter(function (m) { return (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0; }).map(function (m) { return String(m.name).replace("models/", ""); })
+        .filter(function (n) { return /^gemini-[\d.]+-flash/.test(n) && !/tts|image|live|audio|embed|thinking-exp|preview-0|vision/.test(n); });
+      names.sort(function (a, b) { var va = parseFloat(a.split("-")[1]), vb = parseFloat(b.split("-")[1]); return (vb - va) || (/lite/.test(a) - /lite/.test(b)) || (a < b ? -1 : 1); });
+      if (names.length) jset("sp_gmlist", names.slice(0, 6));
+    }).catch(function () { clearTimeout(tm); });
+}
 async function geminiCall(system, msgs, maxTok, signal) {
   var key = (ls("sp_gkey") || "").trim(); if (!key) throw { code: "not_granted", message: "no key" };
+  await discoverModels();
   var contents = msgs.map(function (m) { return { role: m.role === "assistant" ? "model" : "user", parts: m.parts || [{ text: m.content }] }; }), ms = gmodels(), last;
   for (var i = 0; i < ms.length; i++) {
     var r;
     try {
-      var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 40000); if (signal) signal.addEventListener("abort", function () { ac.abort(); });
+      var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 30000); if (signal) signal.addEventListener("abort", function () { ac.abort(); });
       r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + ms[i] + ":generateContent", { method: "POST", signal: ac.signal,
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: contents, generationConfig: { maxOutputTokens: maxTok || 4096 } }) });
-    } catch (e) { clearTimeout(tm); if (e && e.name === "AbortError") throw { code: "cancelled", message: signal && signal.aborted ? "cancelled" : "timeout" }; throw { code: "upstream_error", message: "network" }; }
+    } catch (e) { clearTimeout(tm); if (e && e.name === "AbortError") { if (signal && signal.aborted) throw { code: "cancelled", message: "cancelled" }; last = "timeout " + ms[i]; if (i < ms.length - 1) continue; throw { code: "upstream_error", message: last }; } throw { code: "upstream_error", message: "network" }; }
     clearTimeout(tm);
     var j = {}; try { j = await r.json(); } catch (e) {}
     if (r.status === 404) { last = (j.error && j.error.message) || "model not found"; continue; }
@@ -1033,15 +1055,20 @@ function renderSettings() {
     "<label>" + esc(t.claudeKey) + '<input id="sk" type="password" class="ltr" autocomplete="off" placeholder="' + (claudeKey() ? "••••••••" : "sk-ant-…") + '"></label>' +
     "<label>" + esc(t.model) + '<input id="sm" class="ltr" value="' + esc(ls("room_model") || "") + '" placeholder="claude-sonnet-5-5"></label>' +
     "<label>" + esc(t.tdKey) + '<input id="st" type="password" class="ltr" autocomplete="off" placeholder="' + (tdKey() ? "••••••••" : "") + '"></label>' +
-    '<div class="sm mut" style="margin-bottom:12px">' + esc(t.keysNote) + '</div><div class="row"><button class="btn grow" id="ssave">' + esc(t.save) + '</button><button class="btn alt" id="sclr">' + esc(t.clear) + "</button></div></div>";
+    '<div class="sm mut" style="margin-bottom:12px">' + esc(t.keysNote) + '</div><div class="row"><button class="btn grow" id="ssave">' + esc(t.save) + '</button><button class="btn alt" id="sclr">' + esc(t.clear) + '</button></div><div class="row" style="margin-top:8px"><button class="btn alt grow" id="stest">' + esc(t.testAI) + '</button></div><div class="sm ltr" id="stres" style="margin-top:6px;white-space:pre-wrap"></div></div>';
   $("ssave").onclick = function () {
     var k = $("sk").value.trim(), m = $("sm").value.trim(), d = $("st").value.trim(), g = $("sg").value.trim(), gm = $("sgm").value.trim() || $("sgsel").value;
-    if (g) ls("sp_gkey", g); ls("sp_gmodel", gm || null); ls("sp_gmodel_ok", null);
+    if (g) { ls("sp_gkey", g); ls("sp_gmlist", null); }  ls("sp_gmodel", gm || null); ls("sp_gmodel_ok", null);
     if (k) ls("room_key", k); ls("room_model", m || null); if (d) { ls("sp_tdkey", d); S.ana = null; }
     toast(t.saved); tick(); S.roomLoaded = false; renderSettings();
   };
+  $("stest").onclick = function () {
+    var o = $("stres"); o.textContent = "…"; ls("sp_gmlist", null);
+    geminiCall("Reply with one word.", [{ role: "user", content: "Say OK" }], 64).then(function (a) { o.textContent = "OK: " + a + "\nmodel: " + ls("sp_gmodel_ok") + "\nlist: " + jget("sp_gmlist", []).join(", "); })
+      .catch(function (e) { o.textContent = "ERR: " + ((e && e.message) || e) + "\nlist: " + jget("sp_gmlist", []).join(", "); });
+  };
   $("provt").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; ls("sp_prov", b.getAttribute("data-p")); S.roomLoaded = false; renderSettings(); };
-  $("sclr").onclick = function () { ls("sp_gkey", null); ls("sp_gmodel", null); ls("sp_prov", null); ls("room_key", null); ls("sp_tdkey", null); ls("room_model", null); S.ana = null; tick(); renderSettings(); };
+  $("sclr").onclick = function () { ls("sp_gkey", null); ls("sp_gmlist", null); ls("sp_gmodel", null); ls("sp_prov", null); ls("room_key", null); ls("sp_tdkey", null); ls("room_model", null); S.ana = null; tick(); renderSettings(); };
   v.insertAdjacentHTML("beforeend", '<div class="sm mut ltr" style="text-align:center;margin-top:8px">build 2026-12-18d</div>');
   var mv = man();
   v.insertAdjacentHTML("beforeend", '<div class="card"><h3>' + esc(t.manT) + '</h3><div class="sm mut" style="margin-bottom:8px">' + esc(t.manNote) + '</div><div class="grid3">' +
